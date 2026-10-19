@@ -28,3 +28,39 @@
 .contenu {
   padding: 1.5rem;
 }
+.tableau {
+  border-collapse: collapse;
+  width: 100%;
+  background: #fff;
+}
+
+.tableau th,
+.tableau td {
+  border: 1px solid #d1d5db;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.tableau th {
+  background: #e5e7eb;
+}
+
+.tableau .vide {
+  text-align: center;
+  color: #6b7280;
+}
+
+.alerte {
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+}
+
+.alerte-erreur {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.alerte-succes {
+  background: #dcfce7;
+  color: #166534;
+}

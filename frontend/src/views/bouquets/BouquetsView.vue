@@ -2,6 +2,15 @@
 import { ref, onMounted } from 'vue'
 import { listerBouquets } from '../../services/bouquetsApi'
 import { formaterMontant } from '../../utils/formats'
+import TableauDonnees from '../../components/commun/TableauDonnees.vue'
+import MessageAlerte from '../../components/commun/MessageAlerte.vue'
+
+const colonnes = [
+  { cle: 'codebq', titre: 'Code' },
+  { cle: 'libelle', titre: 'Bouquet' },
+  { cle: 'nb_chaines', titre: 'Chaînes' },
+  { cle: 'prix', titre: 'Prix' },
+]
 
 const bouquets = ref([])
 const erreur = ref('')
@@ -16,26 +25,11 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main>
+  <section>
     <h1>Bouquets</h1>
-    <p v-if="erreur">{{ erreur }}</p>
-    <table v-else>
-      <thead>
-        <tr>
-          <th>Code</th>
-          <th>Bouquet</th>
-          <th>Chaînes</th>
-          <th>Prix</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="b in bouquets" :key="b.codebq">
-          <td>{{ b.codebq }}</td>
-          <td>{{ b.libelle }}</td>
-          <td>{{ b.nb_chaines }}</td>
-          <td>{{ formaterMontant(b.prix) }}</td>
-        </tr>
-      </tbody>
-    </table>
-  </main>
+    <MessageAlerte :message="erreur" type="erreur" />
+    <TableauDonnees v-if="!erreur" :colonnes="colonnes" :lignes="bouquets" cle-ligne="codebq">
+      <template #cellule-prix="{ ligne }">{{ formaterMontant(ligne.prix) }}</template>
+    </TableauDonnees>
+  </section>
 </template>
