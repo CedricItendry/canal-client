@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { listerBouquets } from '../../services/bouquetsApi'
+import { formaterMontant } from '../../utils/formats'
 
 const bouquets = ref([])
 const erreur = ref('')
@@ -32,7 +33,7 @@ onMounted(async () => {
           <td>{{ b.codebq }}</td>
           <td>{{ b.libelle }}</td>
           <td>{{ b.nb_chaines }}</td>
-          <td>{{ b.prix }}</td>
+          <td>{{ formaterMontant(b.prix) }}</td>
         </tr>
       </tbody>
     </table>
