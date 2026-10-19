@@ -1,14 +1,21 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import MainLayout from '../layouts/MainLayout.vue'
 import ConnexionView from '../views/auth/ConnexionView.vue'
 import BouquetsView from '../views/bouquets/BouquetsView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', redirect: '/bouquets' },
     { path: '/connexion', name: 'connexion', component: ConnexionView, meta: { public: true } },
-    { path: '/bouquets', name: 'bouquets', component: BouquetsView },
+    {
+      path: '/',
+      component: MainLayout,
+      children: [
+        { path: '', redirect: '/bouquets' },
+        { path: 'bouquets', name: 'bouquets', component: BouquetsView },
+      ],
+    },
   ],
 })
 

@@ -1,10 +1,30 @@
-* {
-  box-sizing: border-box;
+.entete {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: #1f2937;
+  color: #fff;
 }
 
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  background: #f4f6f8;
-  color: #222;
+.menu {
+  display: flex;
+  gap: 1rem;
+  flex: 1;
+}
+
+.menu a {
+  color: #cbd5e1;
+  text-decoration: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+
+.menu a.router-link-active {
+  background: #374151;
+  color: #fff;
+}
+
+.contenu {
+  padding: 1.5rem;
 }
