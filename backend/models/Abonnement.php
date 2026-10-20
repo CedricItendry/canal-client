@@ -20,6 +20,16 @@ class Abonnement
 
         return (int) connecter()->lastInsertId();
     }
+        public static function dernierDuClient(int $numclient): ?array
+    {
+        $stmt = connecter()->prepare(
+            'SELECT numab, date_debut, date_fin FROM abonnement
+             WHERE numclient = ? ORDER BY numab DESC LIMIT 1'
+        );
+        $stmt->execute([$numclient]);
+
+        return $stmt->fetch() ?: null;
+    }
         public static function listerParClient(int $numclient): array
     {
         $stmt = connecter()->prepare(
