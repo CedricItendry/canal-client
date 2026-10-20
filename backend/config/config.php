@@ -1,4 +1,6 @@
 <?php
+date_default_timezone_set('Indian/Antananarivo');
+
 // Paramètres de l'application (valeur de l'équipement : test, à remplacer)
 const PRIX_EQUIPEMENT_COMPLET = 50000.00;
 const DUREE_PERIODE_JOURS = 30;
