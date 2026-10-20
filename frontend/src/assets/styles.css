@@ -92,3 +92,16 @@
   padding: 0.35rem 0.5rem;
   min-width: 18rem;
 }
+.sous-menu {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.sous-menu a {
+  color: #1f2937;
+}
+
+.sous-menu a.router-link-active {
+  font-weight: bold;
+}

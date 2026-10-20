@@ -66,6 +66,10 @@ async function enregistrer() {
 
 <template>
   <section>
+    <nav class="sous-menu">
+      <RouterLink to="/inscriptions/nouvelle">Nouvelle inscription</RouterLink>
+      <RouterLink to="/inscriptions/en-attente">Installations en attente</RouterLink>
+    </nav>
     <h1>Nouvelle inscription</h1>
     <MessageAlerte :message="erreur" type="erreur" />
     <MessageAlerte :message="succes" type="succes" />

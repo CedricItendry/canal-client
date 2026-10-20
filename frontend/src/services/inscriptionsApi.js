@@ -7,3 +7,10 @@ export function parametresInscription() {
 export function creerInscription(donnees) {
   return post('/api/inscriptions/creer.php', donnees)
 }
+export function installationsEnAttente() {
+  return get('/api/inscriptions/en_attente.php')
+}
+
+export function confirmerInstallation(numclient) {
+  return post('/api/inscriptions/confirmer.php', { numclient })
+}
