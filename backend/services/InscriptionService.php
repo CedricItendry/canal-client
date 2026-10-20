@@ -6,6 +6,7 @@ require_once __DIR__ . '/../models/Inscription.php';
 require_once __DIR__ . '/../models/Equipement.php';
 require_once __DIR__ . '/../models/Abonnement.php';
 require_once __DIR__ . '/../models/Bouquet.php';
+require_once __DIR__ . '/AbonnementService.php';
 
 class InscriptionService
 {
@@ -99,6 +100,35 @@ class InscriptionService
             'montant_equipement' => $montantEquipement,
             'montant_abonnement' => $montantAbonnement,
             'total' => $total,
+        ];
+    }
+        public static function confirmerInstallation(int $numclient): array
+    {
+        $inscription = Inscription::trouver($numclient);
+        if ($inscription === null) {
+            throw new InvalidArgumentException('Inscription introuvable.');
+        }
+        if ((int) $inscription['installe'] === 1) {
+            throw new InvalidArgumentException('Installation déjà confirmée.');
+        }
+
+        $dateReception = date('Y-m-d');
+
+        $pdo = connecter();
+        $pdo->beginTransaction();
+        try {
+            Inscription::confirmer($numclient, $dateReception);
+            $nombre = AbonnementService::demarrerAbonnements($numclient, $dateReception);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+
+        return [
+            'numclient' => $numclient,
+            'date_reception' => $dateReception,
+            'abonnements_demarres' => $nombre,
         ];
     }
 }

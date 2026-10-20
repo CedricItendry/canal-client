@@ -20,4 +20,23 @@ class Abonnement
 
         return (int) connecter()->lastInsertId();
     }
+        public static function listerSansDates(int $numclient): array
+    {
+        $stmt = connecter()->prepare(
+            'SELECT numab, nombre_periodes FROM abonnement
+             WHERE numclient = ? AND date_debut IS NULL
+             ORDER BY numab'
+        );
+        $stmt->execute([$numclient]);
+
+        return $stmt->fetchAll();
+    }
+
+    public static function fixerDates(int $numab, string $dateDebut, string $dateFin): void
+    {
+        $stmt = connecter()->prepare(
+            'UPDATE abonnement SET date_debut = ?, date_fin = ? WHERE numab = ?'
+        );
+        $stmt->execute([$dateDebut, $dateFin, $numab]);
+    }
 }
