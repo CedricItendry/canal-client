@@ -20,6 +20,20 @@ class Abonnement
 
         return (int) connecter()->lastInsertId();
     }
+        public static function listerParClient(int $numclient): array
+    {
+        $stmt = connecter()->prepare(
+            'SELECT a.numab, a.codebq, b.libelle, a.nombre_periodes,
+                    a.montant_paye, a.date_debut, a.date_fin
+             FROM abonnement a
+             JOIN bouquet b ON b.codebq = a.codebq
+             WHERE a.numclient = ?
+             ORDER BY a.numab DESC'
+        );
+        $stmt->execute([$numclient]);
+
+        return $stmt->fetchAll();
+    }
         public static function listerSansDates(int $numclient): array
     {
         $stmt = connecter()->prepare(

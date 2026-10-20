@@ -18,4 +18,15 @@ class Equipement
         );
         $stmt->execute([$numero, $type, $numclient]);
     }
+        public static function listerParClient(int $numclient): array
+    {
+        $stmt = connecter()->prepare(
+            "SELECT numero, type_equipement FROM equipement
+             WHERE numclient = ?
+             ORDER BY FIELD(type_equipement, 'carte', 'decodeur', 'kit', 'parabole')"
+        );
+        $stmt->execute([$numclient]);
+
+        return $stmt->fetchAll();
+    }
 }
