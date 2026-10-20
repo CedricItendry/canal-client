@@ -3,6 +3,7 @@ import { useAuthStore } from '../stores/auth'
 import MainLayout from '../layouts/MainLayout.vue'
 import ConnexionView from '../views/auth/ConnexionView.vue'
 import BouquetsView from '../views/bouquets/BouquetsView.vue'
+import NouvelleInscriptionView from '../views/inscriptions/NouvelleInscriptionView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,6 +15,12 @@ const router = createRouter({
       children: [
         { path: '', redirect: '/bouquets' },
         { path: 'bouquets', name: 'bouquets', component: BouquetsView },
+        { path: 'inscriptions', redirect: '/inscriptions/nouvelle' },
+        {
+          path: 'inscriptions/nouvelle',
+          name: 'inscription-nouvelle',
+          component: NouvelleInscriptionView,
+        },
       ],
     },
   ],

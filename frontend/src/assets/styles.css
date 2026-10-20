@@ -74,3 +74,21 @@
   flex: 1;
   padding: 0.4rem 0.6rem;
 }
+.formulaire fieldset {
+  margin-bottom: 1rem;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+}
+
+.formulaire label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.formulaire input,
+.formulaire select {
+  display: block;
+  padding: 0.35rem 0.5rem;
+  min-width: 18rem;
+}
