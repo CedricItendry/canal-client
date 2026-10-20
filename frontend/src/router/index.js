@@ -5,6 +5,8 @@ import ConnexionView from '../views/auth/ConnexionView.vue'
 import BouquetsView from '../views/bouquets/BouquetsView.vue'
 import NouvelleInscriptionView from '../views/inscriptions/NouvelleInscriptionView.vue'
 import InstallationsEnAttenteView from '../views/inscriptions/InstallationsEnAttenteView.vue'
+import ClientsView from '../views/clients/ClientsView.vue'
+import FicheClientView from '../views/clients/FicheClientView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -27,6 +29,9 @@ const router = createRouter({
           name: 'installations-en-attente',
           component: InstallationsEnAttenteView,
         },
+        {path: 'clients', name: 'clients', component: ClientsView },
+        { path: 'clients/:numclient(\\d+)', name: 'fiche-client', component: FicheClientView },
+
       ],
     },
   ],
