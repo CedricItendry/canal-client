@@ -9,6 +9,7 @@ import ClientsView from '../views/clients/ClientsView.vue'
 import FicheClientView from '../views/clients/FicheClientView.vue'
 import TransfertView from '../views/clients/TransfertView.vue'
 import SignalementsView from '../views/abonnements/SignalementsView.vue'
+import AccueilView from '../views/accueil/AccueilView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -18,7 +19,8 @@ const router = createRouter({
       path: '/',
       component: MainLayout,
       children: [
-        { path: '', redirect: '/bouquets' },
+                { path: '', redirect: '/accueil' },
+        { path: 'accueil', name: 'accueil', component: AccueilView },
         { path: 'bouquets', name: 'bouquets', component: BouquetsView },
         { path: 'inscriptions', redirect: '/inscriptions/nouvelle' },
         {
@@ -52,7 +54,7 @@ router.beforeEach(async (to) => {
   }
 
   if (to.name === 'connexion' && auth.utilisateur) {
-    return '/bouquets'
+      return '/accueil'
   }
 })
 

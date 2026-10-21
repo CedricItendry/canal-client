@@ -17,6 +17,10 @@ class Client
 
         return (int) connecter()->lastInsertId();
     }
+        public static function compter(): int
+    {
+        return (int) connecter()->query('SELECT COUNT(*) FROM client')->fetchColumn();
+    }
         public static function rechercher(string $texte): array
     {
         $motif = '%' . $texte . '%';

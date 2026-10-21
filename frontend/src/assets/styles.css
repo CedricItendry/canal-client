@@ -105,3 +105,25 @@
 .sous-menu a.router-link-exact-active {
   font-weight: bold;
 }
+.cartes {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.carte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 10rem;
+  padding: 1rem 1.5rem;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  color: #1f2937;
+  text-decoration: none;
+}
+
+.carte strong {
+  font-size: 2rem;
+}

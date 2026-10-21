@@ -14,7 +14,7 @@ async function seConnecter() {
   erreur.value = ''
   try {
     await auth.connecter(login.value, motDePasse.value)
-    router.push('/bouquets')
+      router.push('/accueil')
   } catch (e) {
     erreur.value = e.message
   }
