@@ -7,6 +7,7 @@ import NouvelleInscriptionView from '../views/inscriptions/NouvelleInscriptionVi
 import InstallationsEnAttenteView from '../views/inscriptions/InstallationsEnAttenteView.vue'
 import ClientsView from '../views/clients/ClientsView.vue'
 import FicheClientView from '../views/clients/FicheClientView.vue'
+import TransfertView from '../views/clients/TransfertView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -29,8 +30,9 @@ const router = createRouter({
           name: 'installations-en-attente',
           component: InstallationsEnAttenteView,
         },
-        {path: 'clients', name: 'clients', component: ClientsView },
+        { path: 'clients', name: 'clients', component: ClientsView },
         { path: 'clients/:numclient(\\d+)', name: 'fiche-client', component: FicheClientView },
+        { path: 'clients/transfert', name: 'transfert', component: TransfertView },
 
       ],
     },

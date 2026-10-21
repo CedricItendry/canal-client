@@ -20,6 +20,20 @@ class Abonnement
 
         return (int) connecter()->lastInsertId();
     }
+        // L'abonnement le plus récent (avec dates) de chaque client, avec ses coordonnées
+    public static function derniersAvecDates(): array
+    {
+        $sql = 'SELECT c.numclient, c.nom, c.prenom, c.adresse, c.telephone,
+                       a.numab, a.codebq, a.date_fin
+                FROM abonnement a
+                JOIN client c ON c.numclient = a.numclient
+                WHERE a.numab = (
+                    SELECT MAX(a2.numab) FROM abonnement a2
+                    WHERE a2.numclient = a.numclient AND a2.date_fin IS NOT NULL
+                )';
+
+        return connecter()->query($sql)->fetchAll();
+    }
         public static function dernierDuClient(int $numclient): ?array
     {
         $stmt = connecter()->prepare(

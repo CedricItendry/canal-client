@@ -30,6 +30,10 @@ onMounted(() => chercher(''))
 
 <template>
   <section>
+    <nav class="sous-menu">
+      <RouterLink to="/clients">Liste des clients</RouterLink>
+      <RouterLink to="/clients/transfert">Transfert d'équipement</RouterLink>
+    </nav>
     <h1>Clients</h1>
     <BarreRecherche placeholder="Numéro client, nom ou numéro de carte" @rechercher="chercher" />
     <MessageAlerte :message="erreur" type="erreur" />
