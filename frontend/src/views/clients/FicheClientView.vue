@@ -1,4 +1,5 @@
 <script setup>
+import FormulaireReabonnement from '../../components/abonnements/FormulaireReabonnement.vue'
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { ficheClient, modifierClient } from '../../services/clientsApi'
@@ -65,6 +66,8 @@ onMounted(charger)
 
       <h2>Abonnements</h2>
       <HistoriqueAbonnements :abonnements="fiche.abonnements" />
+      <h2>Réabonner</h2>
+      <FormulaireReabonnement :numclient="numclient" @enregistre="charger" />
     </template>
   </section>
 </template>
