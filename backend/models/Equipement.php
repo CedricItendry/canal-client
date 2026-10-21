@@ -18,6 +18,21 @@ class Equipement
         );
         $stmt->execute([$numero, $type, $numclient]);
     }
+        public static function trouver(string $numero): ?array
+    {
+        $stmt = connecter()->prepare(
+            'SELECT numero, type_equipement, numclient FROM equipement WHERE numero = ?'
+        );
+        $stmt->execute([$numero]);
+
+        return $stmt->fetch() ?: null;
+    }
+
+    public static function changerProprietaire(string $numero, int $numclient): void
+    {
+        $stmt = connecter()->prepare('UPDATE equipement SET numclient = ? WHERE numero = ?');
+        $stmt->execute([$numclient, $numero]);
+    }
         public static function listerParClient(int $numclient): array
     {
         $stmt = connecter()->prepare(
