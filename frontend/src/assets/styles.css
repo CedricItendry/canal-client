@@ -21,6 +21,10 @@
   text-decoration: none;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
+  transition: transform 0.15s;
+}
+.menu a:hover {
+  transform: scale(1.05);
 }
 
 .menu a.router-link-active {
@@ -110,6 +114,10 @@
   background: #e5e7eb;
   color: #1f2937;
   text-decoration: none;
+  transition: transform 0.15s;
+}
+.sous-menu a:hover {
+  transform: scale(1.05);
 }
 
 .sous-menu a.router-link-exact-active {
@@ -155,16 +163,18 @@ button {
   color: #fff;
   font-size: 0.95rem;
   cursor: pointer;
-  transition: background 0.15s;
+    transition: background 0.15s, transform 0.15s;
 }
 
 button:hover {
   background: #1d4ed8;
+  transform: scale(1.05);
 }
 
 button:disabled {
   background: #9ca3af;
   cursor: not-allowed;
+  transform: none;
 }
 
 .entete button {
