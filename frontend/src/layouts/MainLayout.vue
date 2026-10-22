@@ -2,6 +2,7 @@
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import MenuPrincipal from '../components/layout/MenuPrincipal.vue'
+import { LogOut } from 'lucide-vue-next'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -18,7 +19,10 @@ async function seDeconnecter() {
       <strong>Canal+ Clients</strong>
       <MenuPrincipal />
       <span>{{ auth.utilisateur?.nom }}</span>
-      <button @click="seDeconnecter">Déconnexion</button>
+      <button class="bouton-icone" @click="seDeconnecter">
+        <LogOut :size="18" />
+        Déconnexion
+      </button>
     </header>
     <main class="contenu">
       <RouterView />

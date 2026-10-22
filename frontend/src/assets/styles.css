@@ -14,6 +14,9 @@
 }
 
 .menu a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   color: #cbd5e1;
   text-decoration: none;
   padding: 0.25rem 0.5rem;
@@ -126,4 +129,9 @@
 
 .carte strong {
   font-size: 2rem;
+}
+.bouton-icone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
