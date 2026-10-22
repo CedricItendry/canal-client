@@ -4,6 +4,7 @@ import { rechercherClients } from '../../services/clientsApi'
 import BarreRecherche from '../../components/commun/BarreRecherche.vue'
 import TableauDonnees from '../../components/commun/TableauDonnees.vue'
 import MessageAlerte from '../../components/commun/MessageAlerte.vue'
+import { List, ArrowRightLeft } from 'lucide-vue-next'
 
 const colonnes = [
   { cle: 'numclient', titre: 'N° client' },
@@ -31,9 +32,8 @@ onMounted(() => chercher(''))
 <template>
   <section>
     <nav class="sous-menu">
-      <RouterLink to="/clients">Liste des clients</RouterLink>
-      <RouterLink to="/clients/transfert">Transfert d'équipement</RouterLink>
-    </nav>
+      <RouterLink to="/clients"><List :size="16" /> Liste des clients</RouterLink>
+      <RouterLink to="/clients/transfert"><ArrowRightLeft :size="16" /> Transfert d'équipement</RouterLink>    </nav>
     <h1>Clients</h1>
     <BarreRecherche placeholder="Numéro client, nom ou numéro de carte" @rechercher="chercher" />
     <MessageAlerte :message="erreur" type="erreur" />

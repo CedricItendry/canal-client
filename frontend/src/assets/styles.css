@@ -2,8 +2,8 @@
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  padding: 0.75rem 1.5rem;
-  background: #1f2937;
+  padding: 2rem 4rem;
+  background: #131d2b;
   color: #fff;
 }
 
@@ -102,10 +102,19 @@
 }
 
 .sous-menu a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  background: #e5e7eb;
   color: #1f2937;
+  text-decoration: none;
 }
 
 .sous-menu a.router-link-exact-active {
+  background: #2563eb;
+  color: #fff;
   font-weight: bold;
 }
 .cartes {
@@ -134,4 +143,34 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+button:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.entete button {
+  background: #374151;
+}
+
+.entete button:hover {
+  background: #4b5563;
 }

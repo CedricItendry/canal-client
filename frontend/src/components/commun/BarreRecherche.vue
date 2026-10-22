@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { Search } from 'lucide-vue-next'
 
 defineProps({
   placeholder: { type: String, default: 'Rechercher...' },
@@ -17,6 +18,9 @@ function lancer() {
 <template>
   <form class="recherche" @submit.prevent="lancer">
     <input v-model="texte" type="search" :placeholder="placeholder" />
-    <button type="submit">Rechercher</button>
+    <button type="submit">
+      <Search :size="16" />
+      Rechercher
+    </button>
   </form>
 </template>

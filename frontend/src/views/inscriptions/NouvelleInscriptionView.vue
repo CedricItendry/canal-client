@@ -6,6 +6,7 @@ import { formaterMontant } from '../../utils/formats'
 import FormulaireClient from '../../components/clients/FormulaireClient.vue'
 import ChoixBouquet from '../../components/abonnements/ChoixBouquet.vue'
 import MessageAlerte from '../../components/commun/MessageAlerte.vue'
+import { Plus, Clock } from 'lucide-vue-next'
 
 const bouquets = ref([])
 const prixEquipement = ref(0)
@@ -67,9 +68,8 @@ async function enregistrer() {
 <template>
   <section>
     <nav class="sous-menu">
-      <RouterLink to="/inscriptions/nouvelle">Nouvelle inscription</RouterLink>
-      <RouterLink to="/inscriptions/en-attente">Installations en attente</RouterLink>
-    </nav>
+      <RouterLink to="/inscriptions/nouvelle"><Plus :size="16" /> Nouvelle inscription</RouterLink>
+      <RouterLink to="/inscriptions/en-attente"><Clock :size="16" /> Installations en attente</RouterLink>    </nav>
     <h1>Nouvelle inscription</h1>
     <MessageAlerte :message="erreur" type="erreur" />
     <MessageAlerte :message="succes" type="succes" />
