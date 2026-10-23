@@ -24,7 +24,7 @@
   transition: transform 0.15s;
 }
 .menu a:hover {
-  transform: scale(1.05);
+  transform: scale(1.1);
 }
 
 .menu a.router-link-active {
@@ -183,4 +183,100 @@ button:disabled {
 
 .entete button:hover {
   background: #4b5563;
+}
+/* --- RESPONSIVE MOBILE --- */
+@media (max-width: 768px) {
+  .entete {
+    padding: 0.8rem 1rem;
+    justify-content: center;
+  }
+
+  .entete strong {
+    display: none;
+  }
+
+  .entete span {
+    display: none;
+  }
+
+  .entete button {
+    display: none !important;
+  }
+
+  .entete .menu {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .contenu {
+    padding: 1rem 1rem 5.5rem 1rem;
+  }
+
+  .menu {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    flex: none;
+    gap: 0;
+    justify-content: space-around;
+    background: #131d2b;
+    border-top: 1px solid #1f2937;
+    padding: 0.35rem 0 calc(0.35rem + env(safe-area-inset-bottom, 0));
+    z-index: 1000;
+  }
+
+  .menu a {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    flex: 1;
+    padding: 0.25rem 0;
+    border-radius: 0;
+    font-size: 0.65rem;
+    text-align: center;
+    line-height: 1;
+  }
+
+  .menu a svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .menu a:hover {
+    transform: none;
+  }
+
+  .menu a.router-link-active {
+    background: transparent;
+    color: #60a5fa;
+  }
+
+  .sous-menu {
+    flex-wrap: wrap;
+  }
+
+  .recherche {
+    flex-direction: column;
+  }
+
+  .recherche input {
+    width: 100%;
+  }
+
+  .formulaire input,
+  .formulaire select {
+    min-width: 100%;
+    width: 100%;
+  }
+
+  .cartes {
+    flex-direction: column;
+  }
+
+  .carte {
+    width: 100%;
+    min-width: 0;
+  }
 }

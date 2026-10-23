@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/Response.php';
 
+
 class Auth
 {
     public static function demarrerSession(): void

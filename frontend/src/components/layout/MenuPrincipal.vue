@@ -13,8 +13,8 @@ const onglets = [
 <template>
   <nav class="menu">
     <RouterLink v-for="onglet in onglets" :key="onglet.chemin" :to="onglet.chemin">
-      <component :is="onglet.icone" :size="18" />
-      {{ onglet.nom }}
+      <component :is="onglet.icone" :size="26" />
+      <span>{{ onglet.nom }}</span>
     </RouterLink>
   </nav>
 </template>
