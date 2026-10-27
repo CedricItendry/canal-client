@@ -18,7 +18,7 @@ body {
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  padding: 2rem 4rem;
+  padding: 0.75rem 2rem;
   background: #131d2b;
   color: #fff;
 }
@@ -202,6 +202,11 @@ button:disabled {
 .entete button:hover {
   background: #4b5563;
 }
+.logo {
+  display: block;
+  height: 60px;
+  width: auto;
+}
 
 /* ============================================================
    RESPONSIVE
@@ -210,19 +215,23 @@ button:disabled {
 /* TELEPHONES (Android / iPhone) : menu fixe en bas */
 @media (max-width: 480px) {
   .entete {
-    padding: 0.6rem 0.8rem;
-    justify-content: center;
+    padding: 0.5rem 0.8rem;
+    justify-content: space-between;
   }
 
-  .entete strong,
-  .entete span {
+  .logo {
+    height: 40px;
+    margin-left: 135px;
+  }
+
+  .entete .nom-agent,
+  .entete .texte-bouton {
     display: none;
   }
 
   .entete button {
-    display: none !important;
+    padding: 0.5rem;
   }
-
   .contenu {
     padding: 0.8rem 0.8rem 5.2rem 0.8rem;
     max-width: 100%;
