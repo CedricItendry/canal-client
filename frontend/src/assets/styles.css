@@ -14,6 +14,9 @@ body {
   overflow-x: hidden;
 }
 
+/* ============================================================
+   EN-TÊTE ET MENU
+   ============================================================ */
 .entete {
   display: flex;
   align-items: center;
@@ -48,9 +51,19 @@ body {
   color: #fff;
 }
 
+.logo {
+  display: block;
+  height: 60px;
+  width: auto;
+}
+
 .contenu {
   padding: 1.5rem;
 }
+
+/* ============================================================
+   TABLEAUX
+   ============================================================ */
 .tableau {
   border-collapse: collapse;
   width: 100%;
@@ -73,6 +86,9 @@ body {
   color: #6b7280;
 }
 
+/* ============================================================
+   ALERTES ET RECHERCHE
+   ============================================================ */
 .alerte {
   padding: 0.5rem 0.75rem;
   border-radius: 4px;
@@ -87,6 +103,7 @@ body {
   background: #dcfce7;
   color: #166534;
 }
+
 .recherche {
   display: flex;
   gap: 0.5rem;
@@ -97,16 +114,41 @@ body {
   flex: 1;
   padding: 0.4rem 0.6rem;
 }
+
+/* ============================================================
+   FORMULAIRES (CARTE CENTRÉE + CHAMPS CENTRÉS)
+   ============================================================ */
+.formulaire {
+  max-width: 48rem;
+  margin: 0 auto 2rem auto;
+  background: #fff;
+  padding: 1.5rem 2rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
 .formulaire fieldset {
   margin-bottom: 1rem;
-  background: #fff;
+  background: transparent;
   border: 1px solid #d1d5db;
-  border-radius: 4px;
+  border-radius: 6px;
+  padding: 1rem;
+  text-align: center; /* Centre le contenu du fieldset */
+}
+
+.formulaire legend {
+  margin: 0 auto;
+  padding: 0 0.5rem;
+  font-weight: bold;
+  color: #374151;
 }
 
 .formulaire label {
-  display: block;
-  margin-bottom: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1rem;
+  text-align: center; /* Centre le texte du label */
 }
 
 .formulaire input,
@@ -114,7 +156,14 @@ body {
   display: block;
   padding: 0.35rem 0.5rem;
   min-width: 18rem;
+  max-width: 100%;
+  margin-top: 0.35rem;
+  text-align: left; /* Garde le texte tapé lisible */
 }
+
+/* ============================================================
+   SOUS-MENUS
+   ============================================================ */
 .sous-menu {
   display: flex;
   gap: 1rem;
@@ -141,6 +190,10 @@ body {
   color: #fff;
   font-weight: bold;
 }
+
+/* ============================================================
+   CARTES (ACCUEIL)
+   ============================================================ */
 .cartes {
   display: flex;
   gap: 1rem;
@@ -163,11 +216,16 @@ body {
 .carte strong {
   font-size: 2rem;
 }
+
+/* ============================================================
+   BOUTONS
+   ============================================================ */
 .bouton-icone {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
 }
+
 button {
   display: inline-flex;
   align-items: center;
@@ -202,17 +260,164 @@ button:disabled {
 .entete button:hover {
   background: #4b5563;
 }
-.logo {
+
+/* ============================================================
+   PAGE DE CONNEXION
+   ============================================================ */
+.page-connexion {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #131d2b 0%, #1e3a5f 100%);
+}
+
+.carte-connexion {
+  width: 100%;
+  max-width: 24rem;
+  padding: 2rem 1.75rem;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+.logo-connexion {
   display: block;
+  margin: 0 auto 1rem;
   height: 60px;
   width: auto;
+}
+
+.carte-connexion h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+  color: #131d2b;
+}
+
+.carte-connexion .sous-titre {
+  margin: 0 0 1.5rem;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.formulaire-connexion {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  text-align: left;
+}
+
+.formulaire-connexion label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  color: #1f2937;
+  font-weight: 500;
+}
+
+.formulaire-connexion input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.formulaire-connexion input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.formulaire-connexion button {
+  margin-top: 0.5rem;
+  width: 100%;
+  padding: 0.65rem 1rem;
+}
+
+/* Champ mot de passe avec icône œil */
+.champ-mot-de-passe {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  padding-right: 0.35rem;
+}
+
+.champ-mot-de-passe:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.formulaire-connexion .champ-mot-de-passe input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  border: none;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0.6rem 0.75rem;
+}
+
+.formulaire-connexion .champ-mot-de-passe input:focus {
+  border: none;
+  box-shadow: none;
+}
+
+.formulaire-connexion .oeil {
+  width: auto;
+  flex-shrink: 0;
+  margin-top: 0;
+  padding: 0.25rem;
+  border-radius: 4px;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+}
+.formulaire-connexion .oeil:hover {
+  background: #e5e7eb;
+  color: #1f2937;
+  transform: none;
+}
+
+/* ============================================================
+   VALIDATION DES FORMULAIRES
+   ============================================================ */
+.champ-invalide {
+  border: 1px solid #dc2626 !important;
+  outline: none;
+}
+.champ-invalide:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2) !important;
+}
+
+.champ-valide {
+  border: 1px solid #16a34a !important;
+  outline: none;
+}
+.champ-valide:focus {
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2) !important;
+}
+
+.message-erreur {
+  display: block;
+  color: #dc2626;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  font-weight: 500;
 }
 
 /* ============================================================
    RESPONSIVE
    ============================================================ */
 
-/* TELEPHONES (Android / iPhone) : menu fixe en bas */
+/* TELEPHONES (Android / iPhone) */
 @media (max-width: 480px) {
   .entete {
     padding: 0.5rem 0.8rem;
@@ -232,6 +437,7 @@ button:disabled {
   .entete button {
     padding: 0.5rem;
   }
+
   .contenu {
     padding: 0.8rem 0.8rem 5.2rem 0.8rem;
     max-width: 100%;
@@ -279,7 +485,6 @@ button:disabled {
     color: #60a5fa;
   }
 
-  /* BOUTONS : plus compacts, ne debordent plus */
   button {
     padding: 0.5rem 0.7rem;
     font-size: 0.85rem;
@@ -287,7 +492,6 @@ button:disabled {
     text-align: center;
   }
 
-  /* TABLEAUX : scroll horizontal au lieu de deborder */
   .tableau {
     display: block;
     width: 100%;
@@ -315,7 +519,6 @@ button:disabled {
     height: 14px;
   }
 
-  /* SOUS-MENUS */
   .sous-menu {
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -328,7 +531,6 @@ button:disabled {
     padding: 0.4rem 0.6rem;
   }
 
-  /* RECHERCHE */
   .recherche {
     flex-direction: column;
     width: 100%;
@@ -340,7 +542,13 @@ button:disabled {
     min-width: 0;
   }
 
-  /* FORMULAIRES */
+  /* FORMULAIRES MOBILE */
+  .formulaire {
+    padding: 1rem;
+    margin: 0 0 1rem 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+
   .formulaire fieldset {
     padding: 0.6rem;
   }
@@ -353,7 +561,6 @@ button:disabled {
     max-width: 100%;
   }
 
-  /* CARTES ACCUEIL */
   .cartes {
     flex-direction: column;
   }
@@ -362,9 +569,28 @@ button:disabled {
     width: 100%;
     min-width: 0;
   }
+
+  /* CONNEXION MOBILE */
+  .page-connexion {
+    padding: 1rem;
+    align-items: flex-start;
+    padding-top: 3rem;
+  }
+
+  .carte-connexion {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .logo-connexion {
+    height: 48px;
+  }
+
+  .carte-connexion h1 {
+    font-size: 1.25rem;
+  }
 }
 
-/* TABLETTES : menu reste en haut */
+/* TABLETTES */
 @media (min-width: 481px) and (max-width: 900px) {
   .entete {
     padding: 1rem 1.5rem;
