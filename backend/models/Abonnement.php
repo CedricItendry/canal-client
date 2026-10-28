@@ -20,7 +20,7 @@ class Abonnement
 
         return (int) connecter()->lastInsertId();
     }
-        // L'abonnement le plus récent (avec dates) de chaque client, avec ses coordonnées
+
     public static function derniersAvecDates(): array
     {
         $sql = 'SELECT c.numclient, c.nom, c.prenom, c.adresse, c.telephone,
@@ -34,7 +34,8 @@ class Abonnement
 
         return connecter()->query($sql)->fetchAll();
     }
-        public static function dernierDuClient(int $numclient): ?array
+
+    public static function dernierDuClient(int $numclient): ?array
     {
         $stmt = connecter()->prepare(
             'SELECT numab, date_debut, date_fin FROM abonnement
@@ -44,6 +45,7 @@ class Abonnement
 
         return $stmt->fetch() ?: null;
     }
+
         public static function listerParClient(int $numclient): array
     {
         $stmt = connecter()->prepare(
@@ -52,13 +54,14 @@ class Abonnement
              FROM abonnement a
              JOIN bouquet b ON b.codebq = a.codebq
              WHERE a.numclient = ?
-             ORDER BY a.numab DESC'
+             ORDER BY a.numab ASC' // <-- Changé en ASC (du plus ancien au plus récent)
         );
         $stmt->execute([$numclient]);
 
         return $stmt->fetchAll();
     }
-        public static function listerSansDates(int $numclient): array
+
+    public static function listerSansDates(int $numclient): array
     {
         $stmt = connecter()->prepare(
             'SELECT numab, nombre_periodes FROM abonnement
@@ -76,5 +79,30 @@ class Abonnement
             'UPDATE abonnement SET date_debut = ?, date_fin = ? WHERE numab = ?'
         );
         $stmt->execute([$dateDebut, $dateFin, $numab]);
+    }
+
+    // --- NOUVELLES MÉTHODES POUR LA MODIFICATION ---
+
+    public static function trouverParId(int $numab): ?array
+    {
+        $stmt = connecter()->prepare('SELECT * FROM abonnement WHERE numab = ?');
+        $stmt->execute([$numab]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public static function modifier(int $numab, string $codebq, int $nombrePeriodes, float $montantPaye): void
+    {
+        $stmt = connecter()->prepare(
+            'UPDATE abonnement 
+             SET codebq = ?, nombre_periodes = ?, montant_paye = ? 
+             WHERE numab = ?'
+        );
+        $stmt->execute([$codebq, $nombrePeriodes, $montantPaye, $numab]);
+    }
+
+    public static function modifierDateFin(int $numab, string $dateFin): void
+    {
+        $stmt = connecter()->prepare('UPDATE abonnement SET date_fin = ? WHERE numab = ?');
+        $stmt->execute([$dateFin, $numab]);
     }
 }

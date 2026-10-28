@@ -1,73 +1,306 @@
 <script setup>
-import FormulaireReabonnement from '../../components/abonnements/FormulaireReabonnement.vue'
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { ficheClient, modifierClient } from '../../services/clientsApi'
-import { formaterDate } from '../../utils/dates'
+import { listerBouquets } from '../../services/bouquetsApi'
+import { modifierAbonnement } from '../../services/abonnementsApi'
+import { confirmerInstallation as apiConfirmerInstallation } from '../../services/inscriptionsApi'
 import FormulaireClient from '../../components/clients/FormulaireClient.vue'
 import ListeEquipements from '../../components/clients/ListeEquipements.vue'
 import HistoriqueAbonnements from '../../components/clients/HistoriqueAbonnements.vue'
-import MessageAlerte from '../../components/commun/MessageAlerte.vue'
+import FormulaireReabonnement from '../../components/abonnements/FormulaireReabonnement.vue'
+import { formaterDate } from '../../utils/dates'
+import { formaterMontant } from '../../utils/formats'
+import { Save, X, CheckCircle } from 'lucide-vue-next'
 
 const route = useRoute()
 const numclient = Number(route.params.numclient)
 
-const fiche = ref(null)
-const client = ref({ nom: '', prenom: '', adresse: '', telephone: '' })
+const client = ref(null)
+const inscription = ref(null)
+const equipements = ref([])
+const abonnements = ref([])
+const bouquets = ref([])
+const chargement = ref(true)
 const erreur = ref('')
-const succes = ref('')
 
-async function charger() {
+// --- ÉTATS POUR LA MODALE D'INSTALLATION ---
+const modaleInstallation = ref(false)
+const dateDebutInstallation = ref('')
+const chargementInstallation = ref(false)
+
+// --- ÉTATS POUR LA MODALE DE MODIFICATION D'ABONNEMENT ---
+const abonnementAModifier = ref(null)
+const modifCodebq = ref('')
+const modifPeriodes = ref(1)
+const modifEnCours = ref(false)
+
+// --- CALCULS ---
+const bouquetModifSelectionne = computed(() => {
+  return bouquets.value.find(b => b.codebq === modifCodebq.value)
+})
+const montantModifCalcule = computed(() => {
+  if (!bouquetModifSelectionne.value) return 0
+  return bouquetModifSelectionne.value.prix * modifPeriodes.value
+})
+
+// Pour l'installation, on récupère l'abonnement en attente pour avoir son nombre de périodes
+const abonnementEnAttente = computed(() => {
+  return abonnements.value.find(a => !a.date_debut)
+})
+
+const dateFinInstallationCalculee = computed(() => {
+  if (!dateDebutInstallation.value || !abonnementEnAttente.value) return ''
+  const date = new Date(dateDebutInstallation.value)
+  date.setDate(date.getDate() + (abonnementEnAttente.value.nombre_periodes * 30))
+  return date.toISOString().split('T')[0]
+})
+
+// --- CHARGEMENT ---
+async function chargerFiche() {
+  chargement.value = true
   try {
-    fiche.value = await ficheClient(numclient)
-    client.value = { ...fiche.value.client }
+    const data = await ficheClient(numclient)
+    client.value = data.client
+    inscription.value = data.inscription
+    equipements.value = data.equipements
+    abonnements.value = data.abonnements
   } catch (e) {
     erreur.value = e.message
+  } finally {
+    chargement.value = false
   }
 }
 
-async function enregistrer() {
-  erreur.value = ''
-  succes.value = ''
+onMounted(async () => {
+  chargerFiche()
   try {
-    await modifierClient({ numclient, ...client.value })
-    succes.value = 'Informations du client modifiées.'
-    await charger()
+    bouquets.value = await listerBouquets()
   } catch (e) {
-    erreur.value = e.message
+    console.error("Erreur chargement bouquets", e)
+  }
+})
+
+// --- SAUVEGARDE CLIENT ---
+async function sauvegarderClient() {
+  if (!client.value) return
+  try {
+    await modifierClient(client.value.numclient, {
+      nom: client.value.nom,
+      prenom: client.value.prenom,
+      adresse: client.value.adresse,
+      telephone: client.value.telephone
+    })
+    alert('Informations mises à jour avec succès !')
+  } catch (e) {
+    alert(e.message)
   }
 }
 
-onMounted(charger)
+// --- LOGIQUE D'INSTALLATION ---
+function ouvrirModaleInstallation() {
+  // On propose la date du jour par défaut
+  dateDebutInstallation.value = new Date().toISOString().split('T')[0]
+  modaleInstallation.value = true
+}
+
+async function validerInstallation() {
+  if (!dateDebutInstallation.value) return
+  chargementInstallation.value = true
+  try {
+    // On envoie la date choisie par l'agent au backend
+    await apiConfirmerInstallation(numclient, dateDebutInstallation.value)
+    modaleInstallation.value = false
+    await chargerFiche() // Recharge et l'abonnement passera en "Actif"
+    alert('Installation confirmée avec succès ! L\'abonnement a démarré.')
+  } catch (e) {
+    alert(e.message)
+  } finally {
+    chargementInstallation.value = false
+  }
+}
+
+// --- LOGIQUE DE MODIFICATION D'ABONNEMENT ---
+function ouvrirModification(abonnement) {
+  abonnementAModifier.value = abonnement
+  modifCodebq.value = abonnement.codebq
+  modifPeriodes.value = abonnement.nombre_periodes
+}
+
+async function validerModification() {
+  if (modifEnCours.value) return
+  modifEnCours.value = true
+  try {
+    await modifierAbonnement({
+      numab: abonnementAModifier.value.numab,
+      codebq: modifCodebq.value,
+      nombre_periodes: modifPeriodes.value,
+      montant_paye: montantModifCalcule.value
+    })
+    abonnementAModifier.value = null 
+    await chargerFiche() 
+  } catch (e) {
+    alert(e.message)
+  } finally {
+    modifEnCours.value = false
+  }
+}
 </script>
 
 <template>
-  <section>
-    <RouterLink to="/clients">Retour à la liste</RouterLink>
-    <h1>Fiche client n° {{ numclient }}</h1>
-    <MessageAlerte :message="erreur" type="erreur" />
-    <MessageAlerte :message="succes" type="succes" />
+  <div v-if="chargement">Chargement de la fiche...</div>
+  <div v-else-if="erreur" class="alerte alerte-erreur">{{ erreur }}</div>
+  
+  <div v-else-if="client" class="fiche-client">
+    <h1>Fiche Client #{{ client.numclient }}</h1>
 
-    <template v-if="fiche">
-      <form class="formulaire" @submit.prevent="enregistrer">
+    <div class="grille-fiche">
+      <div>
         <FormulaireClient v-model="client" />
-        <button type="submit">Modifier les informations</button>
-      </form>
+        <button class="bouton-maj" @click="sauvegarderClient">
+          <Save :size="16" /> Mettre à jour les infos
+        </button>
 
-      <h2>Installation</h2>
-      <p v-if="!fiche.inscription">Aucune inscription (équipement reçu par transfert).</p>
-      <p v-else-if="fiche.inscription.installe">
-        Installée, équipements reçus le {{ formaterDate(fiche.inscription.date_reception) }}.
-      </p>
-      <p v-else>Installation en attente.</p>
+        <div v-if="inscription" class="bloc-info">
+          <h3>Installation</h3>
+          <p>Date d'inscription : {{ formaterDate(inscription.date_inscription) }}</p>
+          
+          <div v-if="Number(inscription.installe) === 1" class="statut-installe">
+            <strong>Installation confirmée</strong> (le {{ formaterDate(inscription.date_reception) }})
+          </div>
+          
+          <div v-else class="statut-attente">
+            <p>⏳ En attente d'installation.</p>
+            <button class="bouton-valider" @click="ouvrirModaleInstallation">
+              <CheckCircle :size="18" /> Confirmer l'installation
+            </button>
+          </div>
+        </div>
+      </div>
 
-      <h2>Équipements</h2>
-      <ListeEquipements :equipements="fiche.equipements" />
+      <div>
+        <ListeEquipements :equipements="equipements" />
+      </div>
+    </div>
 
-      <h2>Abonnements</h2>
-      <HistoriqueAbonnements :abonnements="fiche.abonnements" />
-      <h2>Réabonner</h2>
-      <FormulaireReabonnement :numclient="numclient" @enregistre="charger" />
-    </template>
-  </section>
+    <div style="margin-top: 2rem;">
+      <h2>Historique des abonnements</h2>
+      <HistoriqueAbonnements :abonnements="abonnements" @modifier="ouvrirModification" />
+    </div>
+
+    <div style="margin-top: 2rem;">
+      <h2>Réabonner ce client</h2>
+      <FormulaireReabonnement :numclient="numclient" @enregistre="chargerFiche" />
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODALE D'INSTALLATION (Date de début libre) -->
+  <!-- ========================================== -->
+  <div v-if="modaleInstallation" class="modale-fond">
+    <div class="modale-contenu">
+      <div class="modale-entete">
+        <h3>Confirmer l'installation</h3>
+        <button class="bouton-fermer" @click="modaleInstallation = false"><X :size="20" /></button>
+      </div>
+
+      <div class="modale-corps">
+        <fieldset>
+          <legend>Démarrage de l'abonnement</legend>
+          
+          <label>
+            Date de début de l'abonnement
+            <input v-model="dateDebutInstallation" type="date" required />
+          </label>
+
+          <label>
+            Date de fin (calculée automatiquement)
+            <input :value="dateFinInstallationCalculee" type="date" disabled style="background:#f3f4f6;" />
+          </label>
+
+          <p class="warning-text">
+            Le premier abonnement ({{ abonnementEnAttente?.nombre_periodes }} période(s) de {{ abonnementEnAttente?.libelle }}) sera activé à cette date.
+          </p>
+        </fieldset>
+
+        <div class="modale-actions">
+          <button class="bouton-annuler" @click="modaleInstallation = false">Annuler</button>
+          <button class="bouton-valider" @click="validerInstallation" :disabled="chargementInstallation">
+            {{ chargementInstallation ? 'Validation...' : 'Démarrer l\'abonnement' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE DE MODIFICATION D'ABONNEMENT -->
+  <div v-if="abonnementAModifier" class="modale-fond">
+    <div class="modale-contenu">
+      <div class="modale-entete">
+        <h3>Corriger l'abonnement</h3>
+        <button class="bouton-fermer" @click="abonnementAModifier = null"><X :size="20" /></button>
+      </div>
+
+      <div class="modale-corps">
+        <fieldset>
+          <legend>Nouveaux paramètres</legend>
+          <label>
+            Bouquet
+            <select v-model="modifCodebq">
+              <option v-for="b in bouquets" :key="b.codebq" :value="b.codebq">
+                {{ b.libelle }} - {{ formaterMontant(b.prix) }}
+              </option>
+            </select>
+          </label>
+          <label>
+            Nombre de périodes (30 jours)
+            <input v-model.number="modifPeriodes" type="number" min="1" />
+          </label>
+          <p class="montant-recalc">
+            Nouveau montant à payer : <strong>{{ formaterMontant(montantModifCalcule) }}</strong>
+          </p>
+        </fieldset>
+
+        <div class="modale-actions">
+          <button class="bouton-annuler" @click="abonnementAModifier = null">Annuler</button>
+          <button class="bouton-valider" @click="validerModification" :disabled="modifEnCours">
+            {{ modifEnCours ? 'Enregistrement...' : 'Confirmer la correction' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
+
+<style scoped>
+/* ... (Garde exactement les mêmes styles que le message précédent) ... */
+.fiche-client h1 { margin-bottom: 1.5rem; }
+.grille-fiche { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.bloc-info { background: #f3f4f6; padding: 1rem; border-radius: 6px; margin-top: 1rem; }
+.bouton-maj { margin-top: 1rem; width: 100%; }
+
+.statut-installe { background: #dcfce7; color: #166534; padding: 0.5rem; border-radius: 4px; border: 1px solid #86efac; margin-top: 0.5rem; }
+.statut-attente { background: #fef3c7; color: #92400e; padding: 0.5rem; border-radius: 4px; border: 1px solid #fcd34d; margin-top: 0.5rem; }
+.statut-attente p { margin: 0 0 0.5rem 0; }
+.statut-attente button { margin-top: 0.25rem; background: #d97706; width: 100%; }
+.statut-attente button:hover { background: #b45309; }
+
+.modale-fond { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 1rem; }
+.modale-contenu { background: #fff; border-radius: 8px; width: 100%; max-width: 30rem; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); overflow: hidden; }
+.modale-entete { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: #f3f4f6; border-bottom: 1px solid #e5e7eb; }
+.modale-entete h3 { margin: 0; color: #111827; }
+.bouton-fermer { background: transparent; color: #6b7280; padding: 0.2rem; }
+.bouton-fermer:hover { background: #e5e7eb; color: #111827; transform: none; }
+.modale-corps { padding: 1.5rem; }
+.modale-corps fieldset { margin-bottom: 1rem; background: #fff; border: 1px solid #d1d5db; border-radius: 4px; padding: 1rem; }
+.modale-corps label { display: block; margin-bottom: 1rem; }
+.modale-corps input, .modale-corps select { width: 100%; padding: 0.35rem 0.5rem; margin-top: 0.25rem; }
+.montant-recalc { font-size: 1.1rem; margin-top: 1rem; color: #1f2937; }
+.warning-text { color: #b45309; font-size: 0.85rem; margin-top: 0.5rem; font-style: italic; }
+.modale-actions { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem; }
+.bouton-annuler { background: #9ca3af; }
+.bouton-annuler:hover { background: #6b7280; }
+.bouton-valider { background: #16a34a; }
+.bouton-valider:hover { background: #15803d; }
+@media (max-width: 768px) { .grille-fiche { grid-template-columns: 1fr; } }
+</style>

@@ -1,36 +1,50 @@
 <?php
+require_once __DIR__ . '/../../core/Response.php';
 require_once __DIR__ . '/../../core/Auth.php';
 require_once __DIR__ . '/../../core/Validator.php';
 require_once __DIR__ . '/../../models/Client.php';
 
 Auth::exigerConnexion();
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    Response::erreur('Méthode non autorisée.', 405);
+// On récupère les données
+$donnees = json_decode(file_get_contents('php://input'), true);
+
+// Si le JSON est invalide, on arrête tout de suite
+if (!$donnees) {
+    Response::erreur('Données invalides.', 400);
 }
 
-$donnees = json_decode(file_get_contents('php://input'), true) ?? [];
-$numclient = (int) ($donnees['numclient'] ?? 0);
+$numclient = (int)($donnees['numclient'] ?? 0);
 
-$infos = [];
-foreach (['nom', 'prenom', 'adresse', 'telephone'] as $champ) {
-    $valeur = trim((string) ($donnees[$champ] ?? ''));
-    if (!Validator::champObligatoire($valeur)) {
-        Response::erreur("Le champ « $champ » est obligatoire.", 400);
-    }
-    $infos[$champ] = $valeur;
+// On sécurise la récupération des variables avec ?? ''
+$nom = trim($donnees['nom'] ?? '');
+$prenom = trim($donnees['prenom'] ?? '');
+$adresse = trim($donnees['adresse'] ?? '');
+$telephone = trim($donnees['telephone'] ?? '');
+
+// Vérifications
+if (!$numclient) {
+    Response::erreur('Numéro client manquant.', 400);
 }
-if (!Validator::estTelephone($infos['telephone'])) {
-    Response::erreur('Le numéro de téléphone est invalide.', 400);
+if (!Validator::champObligatoire($nom)) {
+    Response::erreur('Le champ « nom » est obligatoire.', 400);
+}
+if (!Validator::champObligatoire($prenom)) {
+    Response::erreur('Le champ « prénom » est obligatoire.', 400);
+}
+if (!Validator::estTelephone($telephone)) {
+    Response::erreur('Numéro de téléphone invalide.', 400);
 }
 
-try {
-    if (Client::trouver($numclient) === null) {
-        Response::erreur('Client introuvable.', 404);
-    }
+// On prépare le tableau de données pour le modèle
+$donneesClient = [
+    'nom' => $nom,
+    'prenom' => $prenom,
+    'adresse' => $adresse,
+    'telephone' => $telephone
+];
 
-    Client::modifier($numclient, $infos);
-    Response::json(Client::trouver($numclient));
-} catch (PDOException $e) {
-    Response::erreur('Erreur de base de données.', 500);
-}
+// On appelle la méthode du modèle (qui attend un tableau, comme dans ta doc)
+Client::modifier($numclient, $donneesClient);
+
+Response::json(['message' => 'Client modifié avec succès.']);

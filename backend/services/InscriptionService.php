@@ -7,6 +7,9 @@ require_once __DIR__ . '/../models/Equipement.php';
 require_once __DIR__ . '/../models/Abonnement.php';
 require_once __DIR__ . '/../models/Bouquet.php';
 require_once __DIR__ . '/AbonnementService.php';
+require_once __DIR__ . '/../models/Inscription.php';
+require_once __DIR__ . '/../models/Abonnement.php';
+require_once __DIR__ . '/AbonnementService.php';
 
 class InscriptionService
 {
@@ -102,33 +105,21 @@ class InscriptionService
             'total' => $total,
         ];
     }
-        public static function confirmerInstallation(int $numclient): array
+     public static function confirmerInstallation(int $numclient, string $dateDebut): void
     {
         $inscription = Inscription::trouver($numclient);
-        if ($inscription === null) {
-            throw new InvalidArgumentException('Inscription introuvable.');
+        
+        if (!$inscription) {
+            throw new Exception('Inscription introuvable.');
         }
-        if ((int) $inscription['installe'] === 1) {
-            throw new InvalidArgumentException('Installation déjà confirmée.');
-        }
-
-        $dateReception = date('Y-m-d');
-
-        $pdo = connecter();
-        $pdo->beginTransaction();
-        try {
-            Inscription::confirmer($numclient, $dateReception);
-            $nombre = AbonnementService::demarrerAbonnements($numclient, $dateReception);
-            $pdo->commit();
-        } catch (Throwable $e) {
-            $pdo->rollBack();
-            throw $e;
+        if ((int)$inscription['installe'] === 1) {
+            throw new Exception('Installation déjà confirmée.');
         }
 
-        return [
-            'numclient' => $numclient,
-            'date_reception' => $dateReception,
-            'abonnements_demarres' => $nombre,
-        ];
+        // 1. On marque l'installation comme faite (aujourd'hui)
+        Inscription::confirmer($numclient, date('Y-m-d'));
+
+        // 2. On démarre les abonnements avec la date choisie par l'agent
+        AbonnementService::demarrerAbonnements($numclient, $dateDebut);
     }
 }

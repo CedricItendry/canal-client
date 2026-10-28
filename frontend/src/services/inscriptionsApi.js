@@ -7,10 +7,12 @@ export function parametresInscription() {
 export function creerInscription(donnees) {
   return post('/api/inscriptions/creer.php', donnees)
 }
+
 export function installationsEnAttente() {
   return get('/api/inscriptions/en_attente.php')
 }
 
-export function confirmerInstallation(numclient) {
-  return post('/api/inscriptions/confirmer.php', { numclient })
+// Ajout de la date_debut
+export function confirmerInstallation(numclient, dateDebut) {
+  return post('/api/inscriptions/confirmer.php', { numclient, date_debut: dateDebut })
 }

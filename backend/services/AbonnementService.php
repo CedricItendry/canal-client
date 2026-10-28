@@ -1,81 +1,66 @@
 <?php
-require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../models/Abonnement.php';
-require_once __DIR__ . '/../core/Validator.php';
-require_once __DIR__ . '/../models/Client.php';
 require_once __DIR__ . '/../models/Bouquet.php';
+require_once __DIR__ . '/../config/config.php';
+
 class AbonnementService
 {
-    // Opération 3 : démarre les abonnements en attente d'un client, dans l'ordre de création
-    public static function demarrerAbonnements(int $numclient, string $dateReception): int
+    // Démarrage des abonnements à l'installation (avec la date libre)
+    public static function demarrerAbonnements(int $numclient, string $dateDebut): void
     {
-        $enAttente = Abonnement::listerSansDates($numclient);
-        $debut = new DateTimeImmutable($dateReception);
-        $fin = null;
-
-        foreach ($enAttente as $abonnement) {
-            $jours = DUREE_PERIODE_JOURS * (int) $abonnement['nombre_periodes'];
-            $fin = ($fin ?? $debut)->modify("+$jours days");
-            Abonnement::fixerDates((int) $abonnement['numab'], $dateReception, $fin->format('Y-m-d'));
+        $abonnementsEnAttente = Abonnement::listerSansDates($numclient);
+        
+        if (empty($abonnementsEnAttente)) {
+            return; 
         }
 
-        return count($enAttente);
-    }
-        // Calcule les dates d'un nouvel abonnement selon le dernier abonnement du client
-    public static function calculerDates(?array $dernier, int $nombrePeriodes, string $aujourdhui): array
-    {
-        // Dernier abonnement sans dates : l'installation n'est pas confirmée
-        if ($dernier !== null && $dernier['date_fin'] === null) {
-            return [null, null];
+        $dateCouranteDebut = new DateTime($dateDebut);
+
+        foreach ($abonnementsEnAttente as $abonnement) {
+            $dateFin = clone $dateCouranteDebut;
+            $dateFin->modify('+' . ($abonnement['nombre_periodes'] * DUREE_PERIODE_JOURS) . ' days');
+
+            Abonnement::fixerDates(
+                $abonnement['numab'],
+                $dateCouranteDebut->format('Y-m-d'),
+                $dateFin->format('Y-m-d')
+            );
+
+            $dateCouranteDebut = clone $dateFin;
         }
-
-        $jours = DUREE_PERIODE_JOURS * $nombrePeriodes;
-        $base = new DateTimeImmutable($aujourdhui);
-
-        // Dernier abonnement encore en cours : les jours restants s'additionnent
-        if ($dernier !== null && $dernier['date_fin'] >= $aujourdhui) {
-            $base = new DateTimeImmutable($dernier['date_fin']);
-        }
-
-        return [$aujourdhui, $base->modify("+$jours days")->format('Y-m-d')];
     }
 
-    // Opération 4 : réabonnement d'un client existant
-    public static function reabonner(int $numclient, string $codebq, $periodes, float $montantRecu): array
-    {
-        if (!Validator::estEntierPositif($periodes)) {
-            throw new InvalidArgumentException("Le nombre de périodes doit être un entier d'au moins 1.");
-        }
-        $periodes = (int) $periodes;
-
-        if (Client::trouver($numclient) === null) {
-            throw new InvalidArgumentException('Client introuvable.');
-        }
-
+    // Réabonnement avec date libre
+    public static function reabonner(
+        int $numclient, 
+        string $codebq, 
+        int $nombrePeriodes, 
+        float $montantRecu, 
+        string $dateDebut
+    ): void {
         $bouquet = Bouquet::trouver($codebq);
-        if ($bouquet === null) {
-            throw new InvalidArgumentException('Bouquet inconnu.');
+        if (!$bouquet) {
+            throw new Exception('Bouquet inconnu.');
         }
 
-        $montantDu = round((float) $bouquet['prix'] * $periodes, 2);
-        if (abs($montantRecu - $montantDu) > 0.001) {
-            throw new InvalidArgumentException("Le paiement doit être intégral : $montantDu.");
+        $montantDu = $bouquet['prix'] * $nombrePeriodes;
+        if (abs($montantRecu - $montantDu) > 0.01) {
+            throw new Exception("Le paiement doit être intégral : $montantDu Ar.");
         }
 
-        $aujourdhui = date('Y-m-d');
-        $dernier = Abonnement::dernierDuClient($numclient);
-        [$debut, $fin] = self::calculerDates($dernier, $periodes, $aujourdhui);
+        // Calcul de la date de fin : dateDebut + (30 * nombrePeriodes)
+        $dateFinObj = new DateTime($dateDebut);
+        $dateFinObj->modify('+' . ($nombrePeriodes * DUREE_PERIODE_JOURS) . ' days');
+        $dateFin = $dateFinObj->format('Y-m-d');
 
-        $numab = Abonnement::creer($numclient, $codebq, $periodes, $montantDu, $debut, $fin);
-
-        return [
-            'numab' => $numab,
-            'numclient' => $numclient,
-            'bouquet' => ['codebq' => $bouquet['codebq'], 'libelle' => $bouquet['libelle']],
-            'nombre_periodes' => $periodes,
-            'montant_paye' => $montantDu,
-            'date_debut' => $debut,
-            'date_fin' => $fin,
-        ];
+        // On crée directement l'abonnement avec les dates fournies
+        Abonnement::creer(
+            $numclient,
+            $codebq,
+            $nombrePeriodes,
+            $montantRecu,
+            $dateDebut,
+            $dateFin
+        );
     }
 }
