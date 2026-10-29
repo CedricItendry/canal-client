@@ -16,5 +16,8 @@ const onglets = [
       <component :is="onglet.icone" :size="26" />
       <span>{{ onglet.nom }}</span>
     </RouterLink>
+    <RouterLink to="/parametres" class="lien-parametres">
+      <Settings :size="20" />
+    </RouterLink>
   </nav>
 </template>

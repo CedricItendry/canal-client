@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
 import { LogIn, Eye, EyeOff } from 'lucide-vue-next'
-import logo from '../../assets/canal-logo.png'
+import logo from '../../assets/Canal-logo.png'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -78,3 +78,10 @@ async function seConnecter() {
     </div>
   </div>
 </template>
+<style scoped>
+.logo-connexion {
+  width: 170px;
+  height: 70px;
+  margin-top: 0rem;
+}
+</style>

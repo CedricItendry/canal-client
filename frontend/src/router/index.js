@@ -33,6 +33,11 @@ const router = createRouter({
           name: 'installations-en-attente',
           component: InstallationsEnAttenteView,
         },
+        {
+          path: '/parametres',
+          name: 'parametres',
+          component: () => import('../views/parametres/ParametresView.vue')
+        },
         { path: 'clients', name: 'clients', component: ClientsView },
         { path: 'clients/:numclient(\\d+)', name: 'fiche-client', component: FicheClientView },
         { path: 'clients/transfert', name: 'transfert', component: TransfertView },

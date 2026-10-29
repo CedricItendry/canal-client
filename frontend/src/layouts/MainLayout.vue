@@ -19,7 +19,7 @@ async function seDeconnecter() {
     <header class="entete">
       <img class="logo" :src="logo" alt="Canal+" />
       <MenuPrincipal />
-      <span class="nom-agent">{{ auth.utilisateur?.nom }}</span>
+      
       <button
         class="bouton-icone"
         aria-label="Déconnexion"

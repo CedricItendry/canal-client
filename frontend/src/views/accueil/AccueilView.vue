@@ -7,6 +7,7 @@ import {
   Users, AlertTriangle, Bell, Clock, 
   UserPlus, Search, CheckCircle, ArrowRight 
 } from 'lucide-vue-next'
+import { Settings } from 'lucide-vue-next'
 
 const donnees = ref(null)
 const attentes = ref([])
@@ -91,6 +92,9 @@ onMounted(async () => {
           </RouterLink>
           <RouterLink to="/clients/transfert" class="action-bouton">
             <CheckCircle :size="20" /> Transfert d'équipement
+          </RouterLink>
+          <RouterLink to="/parametres" class="action-bouton">
+            <Settings :size="20" /> Paramètres de l'application
           </RouterLink>
         </div>
       </div>
