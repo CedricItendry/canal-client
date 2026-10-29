@@ -41,7 +41,7 @@ onMounted(async () => {
     <h1>Signalements</h1>
     <MessageAlerte :message="erreur" type="erreur" />
 
-    <h2>À prévenir (il reste 1 ou 2 jours)</h2>
+    <p>À prévenir (il reste 1 ou 2 jours)</p>
     <TableauDonnees :colonnes="colonnesAPrevenir" :lignes="listes.a_prevenir" cle-ligne="numclient">
       <template #cellule-date_fin="{ ligne }">{{ formaterDate(ligne.date_fin) }}</template>
       <template #cellule-action="{ ligne }">
@@ -49,7 +49,7 @@ onMounted(async () => {
       </template>
     </TableauDonnees>
 
-    <h2>À rappeler (abonnement expiré hier)</h2>
+    <p>À rappeler (abonnement expiré)</p>
     <TableauDonnees :colonnes="colonnesARappeler" :lignes="listes.a_rappeler" cle-ligne="numclient">
       <template #cellule-date_fin="{ ligne }">{{ formaterDate(ligne.date_fin) }}</template>
       <template #cellule-action="{ ligne }">

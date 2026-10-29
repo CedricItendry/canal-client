@@ -17,4 +17,11 @@ class Bouquet
 
         return $stmt->fetch() ?: null;
     }
+        public static function modifier(string $codebq, int $nbChaines, float $prix): void
+    {
+        $stmt = connecter()->prepare(
+            'UPDATE bouquet SET nb_chaines = ?, prix = ? WHERE codebq = ?'
+        );
+        $stmt->execute([$nbChaines, $prix, $codebq]);
+    }
 }

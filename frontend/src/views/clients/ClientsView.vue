@@ -5,6 +5,7 @@ import BarreRecherche from '../../components/commun/BarreRecherche.vue'
 import TableauDonnees from '../../components/commun/TableauDonnees.vue'
 import MessageAlerte from '../../components/commun/MessageAlerte.vue'
 import { List, ArrowRightLeft } from 'lucide-vue-next'
+import { Eye } from 'lucide-vue-next'
 
 const colonnes = [
   { cle: 'numclient', titre: 'N° client' },
@@ -39,8 +40,32 @@ onMounted(() => chercher(''))
     <MessageAlerte :message="erreur" type="erreur" />
     <TableauDonnees :colonnes="colonnes" :lignes="clients" cle-ligne="numclient">
       <template #cellule-action="{ ligne }">
-        <RouterLink :to="`/clients/${ligne.numclient}`">Voir la fiche</RouterLink>
-      </template>
+<RouterLink :to="`/clients/${ligne.numclient}`" class="bouton-action">
+  <Eye :size="16" />
+  <span>Fiche</span>
+</RouterLink>      </template>
     </TableauDonnees>
   </section>
 </template>
+<style scoped>
+
+.bouton-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  background: #2563eb;
+  color: #ffffff;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.bouton-action:hover {
+  background: #1d4ed8;
+  transform: scale(1.05);
+}
+
+</style>
