@@ -2,34 +2,14 @@
 import { ref, onMounted } from 'vue'
 import { signalements } from '../../services/abonnementsApi'
 import { formaterDate } from '../../utils/dates'
-import TableauDonnees from '../../components/commun/TableauDonnees.vue'
 import MessageAlerte from '../../components/commun/MessageAlerte.vue'
 
-const colonnesAPrevenir = [
-  { cle: 'numclient', titre: 'N° client' },
-  { cle: 'nom', titre: 'Nom' },
-  { cle: 'prenom', titre: 'Prénom' },
-  { cle: 'telephone', titre: 'Téléphone' },
-  { cle: 'date_fin', titre: 'Fin' },
-  { cle: 'jours_restants', titre: 'Jours restants' },
-  { cle: 'action', titre: '' },
-]
-
-const colonnesARappeler = [
-  { cle: 'numclient', titre: 'N° client' },
-  { cle: 'nom', titre: 'Nom' },
-  { cle: 'prenom', titre: 'Prénom' },
-  { cle: 'telephone', titre: 'Téléphone' },
-  { cle: 'date_fin', titre: 'Expiré le' },
-  { cle: 'action', titre: '' },
-]
-
-const listes = ref({ a_prevenir: [], a_rappeler: [] })
+const donnees = ref(null)
 const erreur = ref('')
 
 onMounted(async () => {
   try {
-    listes.value = await signalements()
+    donnees.value = await signalements()
   } catch (e) {
     erreur.value = e.message
   }
@@ -37,24 +17,93 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section>
+  <div>
     <h1>Signalements</h1>
-    <MessageAlerte :message="erreur" type="erreur" />
+    <MessageAlerte v-if="erreur" type="erreur" :message="erreur" />
 
-    <p>À prévenir (il reste 1 ou 2 jours)</p>
-    <TableauDonnees :colonnes="colonnesAPrevenir" :lignes="listes.a_prevenir" cle-ligne="numclient">
-      <template #cellule-date_fin="{ ligne }">{{ formaterDate(ligne.date_fin) }}</template>
-      <template #cellule-action="{ ligne }">
-        <RouterLink :to="`/clients/${ligne.numclient}`">Voir la fiche</RouterLink>
-      </template>
-    </TableauDonnees>
+    <div v-if="donnees" class="grille-signalements">
+      
+      <!-- LISTE A : À PREVENIR -->
+      <div class="panneau">
+        <h2 class="titre-a">À prévenir (Bientôt expirés)</h2>
+        <div v-if="donnees.a_prevenir.length === 0" class="vide">Aucun client à prévenir.</div>
+        <ul v-else class="liste">
+          <li v-for="client in donnees.a_prevenir" :key="client.numab">
+            <div class="info">
+              <strong>{{ client.nom }} {{ client.prenom }}</strong>
+              <span>{{ client.telephone }}</span>
+            </div>
+            <div class="badge badge-orange">
+              Expire dans {{ client.jours_restants }} j
+            </div>
+          </li>
+        </ul>
+      </div>
 
-    <p>À rappeler (abonnement expiré)</p>
-    <TableauDonnees :colonnes="colonnesARappeler" :lignes="listes.a_rappeler" cle-ligne="numclient">
-      <template #cellule-date_fin="{ ligne }">{{ formaterDate(ligne.date_fin) }}</template>
-      <template #cellule-action="{ ligne }">
-        <RouterLink :to="`/clients/${ligne.numclient}`">Voir la fiche</RouterLink>
-      </template>
-    </TableauDonnees>
-  </section>
+      <!-- LISTE B : À RAPPELER (EXPIRÉS) -->
+      <div class="panneau">
+        <h2 class="titre-b">À rappeler (Abonnements expirés)</h2>
+        <div v-if="donnees.a_rappeler.length === 0" class="vide">Aucun client à rappeler.</div>
+        <ul v-else class="liste">
+          <li v-for="client in donnees.a_rappeler" :key="client.numab">
+            <div class="info">
+              <strong>{{ client.nom }} {{ client.prenom }}</strong>
+              <span>{{ client.telephone }}</span>
+            </div>
+            <div class="badge badge-rouge">
+              Expiré depuis {{ client.jours_retard }} j
+            </div>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
 </template>
+
+<style scoped>
+.grille-signalements {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .grille-signalements { grid-template-columns: 1fr; }
+}
+
+.panneau {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.titre-a { color: #f97316; border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem; margin-top: 0;}
+.titre-b { color: #ef4444; border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem; margin-top: 0;}
+
+.liste { list-style: none; padding: 0; margin: 0; }
+.liste li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+.liste li:last-child { border-bottom: none; }
+
+.info { display: flex; flex-direction: column; }
+.info strong { color: var(--text-main); }
+.info span { color: var(--text-muted); font-size: 0.85rem; }
+
+.badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+.badge-orange { background: rgba(249, 115, 22, 0.15); color: #f97316; }
+.badge-rouge { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+
+.vide { color: var(--text-muted); font-style: italic; }
+</style>
