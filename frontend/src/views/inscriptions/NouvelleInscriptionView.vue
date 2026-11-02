@@ -176,14 +176,11 @@ async function enregistrer() {
 </template>
 
 <style scoped>
-/* ============================================================
-   DESIGN DE LA CARTE ÉQUIPEMENTS (Identique au Client)
-   ============================================================ */
 .carte-client {
   max-width: 48rem;
   margin: 0 auto 1.5rem auto;
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 1.5rem 2rem;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
@@ -192,11 +189,11 @@ async function enregistrer() {
 .carte-titre {
   margin-top: 0;
   margin-bottom: 1.5rem;
-  color: #1f2937;
+  color: var(--text-main);
   font-size: 1.1rem;
-  border-bottom: 2px solid #f3f4f6;
+  border-bottom: 2px solid var(--border-color);
   padding-bottom: 0.5rem;
-  text-align: left; /* Aligné à gauche comme le titre du client */
+  text-align: left;
 }
 
 .grille-champs {
@@ -205,36 +202,30 @@ async function enregistrer() {
   gap: 1.25rem;
 }
 
-.champ-groupe {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
+.champ-groupe { display: flex; flex-direction: column; gap: 0.35rem; }
 
 .champ-groupe label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #4b5563;
-  text-align: left; /* Aligné à gauche */
+  color: var(--text-muted);
+  text-align: left;
 }
 
-.input-avec-icone {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
+.input-avec-icone { position: relative; display: flex; align-items: center; }
 
 .input-avec-icone .icone {
   position: absolute;
   left: 0.75rem;
-  color: #9ca3af;
+  color: var(--text-muted);
   pointer-events: none;
 }
 
 .input-avec-icone input {
   width: 100%;
-  padding: 0.6rem 0.75rem 0.6rem 2.5rem; /* Espace pour l'icône */
-  border: 1px solid #d1d5db;
+  padding: 0.6rem 0.75rem 0.6rem 2.5rem;
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  color: var(--text-main);
   border-radius: 6px;
   font-size: 0.95rem;
   transition: all 0.2s;
@@ -246,14 +237,8 @@ async function enregistrer() {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
-/* Responsive */
 @media (max-width: 600px) {
-  .grille-champs {
-    grid-template-columns: 1fr;
-  }
-  .carte-client {
-    padding: 1rem;
-    margin-bottom: 1rem;
-  }
+  .grille-champs { grid-template-columns: 1fr; }
+  .carte-client { padding: 1rem; margin-bottom: 1rem; }
 }
 </style>

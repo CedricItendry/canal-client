@@ -168,8 +168,8 @@ async function enregistrer() {
 
 <style scoped>
 .carte-reabonnement {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 1.5rem;
   box-shadow: 0 1px 3px rgba(0,0,0,0.05);
@@ -188,36 +188,27 @@ async function enregistrer() {
   gap: 0.35rem;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--text-muted);
 }
 
 .champ select,
 .champ input {
   padding: 0.6rem 0.75rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  color: var(--text-main);
   border-radius: 6px;
   font-size: 0.95rem;
   font-weight: normal;
 }
 
-.input-icone {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.input-icone .icone {
-  position: absolute;
-  left: 0.75rem;
-  color: #9ca3af;
-}
-.input-icone input {
-  width: 100%;
-  padding-left: 2.5rem;
-}
+.input-icone { position: relative; display: flex; align-items: center; }
+.input-icone .icone { position: absolute; left: 0.75rem; color: var(--text-muted); }
+.input-icone input { width: 100%; padding-left: 2.5rem; }
 
 .lecture-seule input {
-  background: #f3f4f6;
-  color: #6b7280;
+  background: var(--border-color);
+  color: var(--text-muted);
   cursor: not-allowed;
 }
 
@@ -227,13 +218,10 @@ async function enregistrer() {
   justify-content: space-between;
   gap: 1rem;
   padding-top: 1.5rem;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--border-color);
 }
 
-.montant-du {
-  font-size: 1.1rem;
-  margin: 0;
-}
+.montant-du { font-size: 1.1rem; margin: 0; color: var(--text-main); }
 
 .champ-montant {
   display: flex;
@@ -241,15 +229,12 @@ async function enregistrer() {
   gap: 0.35rem;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--text-muted);
   flex: 1;
   max-width: 250px;
 }
 
-.bouton-valider {
-  background: #2563eb;
-  padding: 0.7rem 1.5rem;
-}
+.bouton-valider { background: #2563eb; padding: 0.7rem 1.5rem; }
 
 @media (max-width: 600px) {
   .grille-reabonnement { grid-template-columns: 1fr; }

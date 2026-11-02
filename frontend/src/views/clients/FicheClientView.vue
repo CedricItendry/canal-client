@@ -273,34 +273,104 @@ async function validerModification() {
 </template>
 
 <style scoped>
-/* ... (Garde exactement les mêmes styles que le message précédent) ... */
-.fiche-client h1 { margin-bottom: 1.5rem; }
+.fiche-client h1 { margin-bottom: 1.5rem; color: var(--text-main); }
 .grille-fiche { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
-.bloc-info { background: #f3f4f6; padding: 1rem; border-radius: 6px; margin-top: 1rem; }
+
+/* --- BLOC INSTALLATION --- */
+.bloc-info { 
+  background: var(--bg-card); /* Au lieu de #f3f4f6 */
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 1rem; 
+  border-radius: 6px; 
+  margin-top: 1rem; 
+}
+.bloc-info h3 { margin-top: 0; margin-bottom: 0.5rem; color: var(--text-main); }
+.bloc-info p { margin: 0.25rem 0; color: var(--text-muted); }
+
 .bouton-maj { margin-top: 1rem; width: 100%; }
 
-.statut-installe { background: #dcfce7; color: #166534; padding: 0.5rem; border-radius: 4px; border: 1px solid #86efac; margin-top: 0.5rem; }
-.statut-attente { background: #fef3c7; color: #92400e; padding: 0.5rem; border-radius: 4px; border: 1px solid #fcd34d; margin-top: 0.5rem; }
+/* Statut Installé (Vert) */
+.statut-installe { 
+  background: rgba(34, 197, 94, 0.15); /* Vert transparent pour le mode sombre */
+  color: #4ade80; /* Vert clair pour le texte */
+  padding: 0.5rem; 
+  border-radius: 4px; 
+  border: 1px solid rgba(34, 197, 94, 0.3); 
+  margin-top: 0.5rem; 
+}
+
+/* Statut En attente (Orange) */
+.statut-attente { 
+  background: rgba(245, 158, 11, 0.15); /* Orange transparent */
+  color: #fbbf24; /* Orange clair pour le texte */
+  padding: 0.5rem; 
+  border-radius: 4px; 
+  border: 1px solid rgba(245, 158, 11, 0.3); 
+  margin-top: 0.5rem; 
+}
 .statut-attente p { margin: 0 0 0.5rem 0; }
 .statut-attente button { margin-top: 0.25rem; background: #d97706; width: 100%; }
 .statut-attente button:hover { background: #b45309; }
 
-.modale-fond { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 1rem; }
-.modale-contenu { background: #fff; border-radius: 8px; width: 100%; max-width: 30rem; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); overflow: hidden; }
-.modale-entete { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: #f3f4f6; border-bottom: 1px solid #e5e7eb; }
-.modale-entete h3 { margin: 0; color: #111827; }
-.bouton-fermer { background: transparent; color: #6b7280; padding: 0.2rem; }
-.bouton-fermer:hover { background: #e5e7eb; color: #111827; transform: none; }
+/* --- MODALES (Fond et contenu) --- */
+.modale-fond {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.6); /* Fond un peu plus sombre */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 1rem;
+}
+
+.modale-contenu {
+  background: var(--bg-card); /* Au lieu de #fff */
+  color: var(--text-main);
+  border-radius: 8px;
+  width: 100%;
+  max-width: 30rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+}
+
+.modale-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: var(--bg-page); /* Un peu plus sombre que la modale */
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modale-entete h3 { margin: 0; color: var(--text-main); }
+.bouton-fermer { background: transparent; color: var(--text-muted); padding: 0.2rem; }
+.bouton-fermer:hover { background: var(--border-color); color: var(--text-main); transform: none; }
+
 .modale-corps { padding: 1.5rem; }
-.modale-corps fieldset { margin-bottom: 1rem; background: #fff; border: 1px solid #d1d5db; border-radius: 4px; padding: 1rem; }
-.modale-corps label { display: block; margin-bottom: 1rem; }
-.modale-corps input, .modale-corps select { width: 100%; padding: 0.35rem 0.5rem; margin-top: 0.25rem; }
-.montant-recalc { font-size: 1.1rem; margin-top: 1rem; color: #1f2937; }
-.warning-text { color: #b45309; font-size: 0.85rem; margin-top: 0.5rem; font-style: italic; }
-.modale-actions { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem; }
-.bouton-annuler { background: #9ca3af; }
-.bouton-annuler:hover { background: #6b7280; }
-.bouton-valider { background: #16a34a; }
-.bouton-valider:hover { background: #15803d; }
-@media (max-width: 768px) { .grille-fiche { grid-template-columns: 1fr; } }
+.modale-corps fieldset { margin-bottom: 1rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 4px; padding: 1rem; }
+.modale-corps legend { color: var(--text-main); font-weight: bold; padding: 0 0.5rem; }
+.modale-corps label { display: block; margin-bottom: 1rem; color: var(--text-muted); font-size: 0.9rem; font-weight: 600; }
+.modale-corps input, .modale-corps select { width: 100%; padding: 0.5rem; margin-top: 0.25rem; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; }
+.modale-corps input:focus, .modale-corps select:focus { outline: none; border-color: #3b82f6; }
+
+.montant-recalc { font-size: 1.1rem; margin-top: 1rem; color: var(--text-main); }
+.warning-text { color: #fbbf24; font-size: 0.85rem; margin-top: 0.5rem; font-style: italic; }
+
+.modale-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.bouton-annuler { background: #6b7280; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer;}
+.bouton-annuler:hover { background: #4b5563; transform: none; }
+.bouton-valider { background: #16a34a; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; display: flex; gap: 0.5rem;}
+.bouton-valider:hover { background: #15803d; transform: none; }
+
+@media (max-width: 768px) {
+  .grille-fiche { grid-template-columns: 1fr; }
+}
 </style>

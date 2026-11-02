@@ -125,8 +125,8 @@ defineExpose({
 
 <style scoped>
 .carte-client {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 1.5rem;
   margin-bottom: 1.5rem;
@@ -136,9 +136,9 @@ defineExpose({
 .carte-titre {
   margin-top: 0;
   margin-bottom: 1.5rem;
-  color: #1f2937;
+  color: var(--text-main);
   font-size: 1.1rem;
-  border-bottom: 2px solid #f3f4f6;
+  border-bottom: 2px solid var(--border-color);
   padding-bottom: 0.5rem;
 }
 
@@ -154,17 +154,14 @@ defineExpose({
   gap: 0.35rem;
 }
 
-.pleine-largeur {
-  grid-column: span 2;
-}
+.pleine-largeur { grid-column: span 2; }
 
 .champ-groupe label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--text-muted);
 }
 
-/* Le conteneur de l'input avec l'icône */
 .input-avec-icone {
   position: relative;
   display: flex;
@@ -174,14 +171,16 @@ defineExpose({
 .input-avec-icone .icone {
   position: absolute;
   left: 0.75rem;
-  color: #9ca3af;
-  pointer-events: none; /* L'icône ne gêne pas le clic */
+  color: var(--text-muted);
+  pointer-events: none;
 }
 
 .input-avec-icone input {
   width: 100%;
-  padding: 0.6rem 0.75rem 0.6rem 2.5rem; /* Padding à gauche pour l'icône */
-  border: 1px solid #d1d5db;
+  padding: 0.6rem 0.75rem 0.6rem 2.5rem;
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  color: var(--text-main);
   border-radius: 6px;
   font-size: 0.95rem;
   transition: all 0.2s;
@@ -190,40 +189,26 @@ defineExpose({
 .input-avec-icone input:focus {
   outline: none;
   border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
 }
 
-/* Reprise des classes globales de validation */
+/* Validation - Adapté au mode sombre */
 .champ-invalide {
   border-color: #dc2626 !important;
-  background: #fef2f2;
+  background: rgba(220, 38, 38, 0.05) !important;
 }
-.champ-invalide:focus {
-  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1) !important;
-}
+.champ-invalide:focus { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2) !important; }
 
 .champ-valide {
   border-color: #16a34a !important;
-  background: #f0fdf4;
+  background: rgba(22, 163, 74, 0.05) !important;
 }
-.champ-valide:focus {
-  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1) !important;
-}
+.champ-valide:focus { box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2) !important; }
 
-.message-erreur {
-  color: #dc2626;
-  font-size: 0.75rem;
-  font-weight: 500;
-  margin-top: 0.1rem;
-}
+.message-erreur { color: #ef4444; font-size: 0.75rem; font-weight: 500; margin-top: 0.1rem; }
 
-/* Sur mobile, on repasse sur une seule colonne */
 @media (max-width: 600px) {
-  .grille-champs {
-    grid-template-columns: 1fr;
-  }
-  .pleine-largeur {
-    grid-column: span 1;
-  }
+  .grille-champs { grid-template-columns: 1fr; }
+  .pleine-largeur { grid-column: span 1; }
 }
 </style>
