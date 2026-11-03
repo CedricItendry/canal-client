@@ -19,4 +19,11 @@ class Utilisateur
     {
         return password_verify($motDePasse, $utilisateur['mot_de_passe']);
     }
+        public static function modifierMotDePasse(int $idUtilisateur, string $nouveauHash): void
+    {
+        $stmt = connecter()->prepare(
+            'UPDATE utilisateur SET mot_de_passe = ? WHERE id_utilisateur = ?'
+        );
+        $stmt->execute([$nouveauHash, $idUtilisateur]);
+    }
 }

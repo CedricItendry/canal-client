@@ -11,3 +11,6 @@ export function deconnexion() {
 export function session() {
   return get('/api/auth/session.php')
 }
+export function changerMotDePasse(donnees) {
+  return post('/api/auth/changer_mot_de_passe.php', donnees)
+}
