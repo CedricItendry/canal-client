@@ -19,35 +19,42 @@ const succes = ref('')
 const chargement = ref(false)
 const formulaireClientRef = ref(null)
 
-// --- VALIDATION DES ÉQUIPEMENTS ---
 const toucheEquip = ref({ carte: false, decodeur: false, kit: false, parabole: false })
 
 const erreursEquip = computed(() => {
   const e = {}
   const { carte, decodeur, kit, parabole } = equipements.value
 
-  // CARTE
-  if (carte) {
-    if (/[^0-9]/.test(carte)) e.carte = 'Ne doit contenir que des chiffres.'
-    else if (carte.length !== 14) e.carte = 'Doit comporter exactement 14 chiffres.'
+  if (!carte) {
+    e.carte = 'Ce champ ne doit pas être vide.'
+  } else if (/[^0-9]/.test(carte)) {
+    e.carte = 'Ne doit contenir que des chiffres.'
+  } else if (carte.length !== 14) {
+    e.carte = 'Doit comporter exactement 14 chiffres.'
   }
 
-  // DÉCODEUR
-  if (decodeur) {
-    if (/[^0-9]/.test(decodeur)) e.decodeur = 'Ne doit contenir que des chiffres.'
-    else if (decodeur.length !== 14) e.decodeur = 'Doit comporter exactement 14 chiffres.'
+  if (!decodeur) {
+    e.decodeur = 'Ce champ ne doit pas être vide.'
+  } else if (/[^0-9]/.test(decodeur)) {
+    e.decodeur = 'Ne doit contenir que des chiffres.'
+  } else if (decodeur.length !== 14) {
+    e.decodeur = 'Doit comporter exactement 14 chiffres.'
   }
 
-  // KIT
-  if (kit) {
-    if (/[^0-9]/.test(kit)) e.kit = 'Ne doit contenir que des chiffres.'
-    else if (kit.length !== 7) e.kit = 'Doit comporter exactement 7 chiffres.'
+  if (!kit) {
+    e.kit = 'Ce champ ne doit pas être vide.'
+  } else if (/[^0-9]/.test(kit)) {
+    e.kit = 'Ne doit contenir que des chiffres.'
+  } else if (kit.length !== 7) {
+    e.kit = 'Doit comporter exactement 7 chiffres.'
   }
 
-  // PARABOLE
-  if (parabole) {
-    if (/[^0-9]/.test(parabole)) e.parabole = 'Ne doit contenir que des chiffres.'
-    else if (parabole.length < 7 || parabole.length > 8) e.parabole = 'Doit comporter 7 ou 8 chiffres.'
+  if (!parabole) {
+    e.parabole = 'Ce champ ne doit pas être vide.'
+  } else if (/[^0-9]/.test(parabole)) {
+    e.parabole = 'Ne doit contenir que des chiffres.'
+  } else if (parabole.length < 7 || parabole.length > 8) {
+    e.parabole = 'Doit comporter 7 ou 8 chiffres.'
   }
 
   return e
@@ -56,14 +63,15 @@ const erreursEquip = computed(() => {
 const estInvalideEquip = (champ) => toucheEquip.value[champ] && !!erreursEquip.value[champ]
 const estValideEquip = (champ) => toucheEquip.value[champ] && equipements.value[champ] && !erreursEquip.value[champ]
 
-// --- LOGIQUE MÉTIER ---
 const bouquetSelectionne = computed(() => bouquets.value.find(b => b.codebq === codebq.value))
 const montantDu = computed(() => {
   if (!bouquetSelectionne.value) return prixEquipement.value
   return prixEquipement.value + bouquetSelectionne.value.prix * nombrePeriodes.value
 })
 
-watch(montantDu, (nouveauMontant) => { montantRecu.value = nouveauMontant })
+watch(montantDu, (nouveauMontant) => {
+  montantRecu.value = nouveauMontant
+})
 
 onMounted(async () => {
   try {
@@ -88,17 +96,9 @@ async function enregistrer() {
     }
   }
 
-  // On force l'affichage des erreurs d'équipements au clic sur Enregistrer
   toucheEquip.value = { carte: true, decodeur: true, kit: true, parabole: true }
-  
-  const { carte, decodeur, kit, parabole } = equipements.value
-  if (!carte || !decodeur || !kit || !parabole) {
-    erreur.value = 'Tous les numéros d\'équipement sont obligatoires.'
-    return
-  }
-  
   if (Object.keys(erreursEquip.value).length > 0) {
-    erreur.value = 'Veuillez vérifier les numéros d\'équipement (chiffres et longueur).'
+    erreur.value = 'Veuillez corriger les erreurs dans les numéros d\'équipement.'
     return
   }
 
@@ -117,6 +117,7 @@ async function enregistrer() {
       equipements: equipements.value
     })
     succes.value = 'Inscription réussie ! Numéro client : ' + r.numclient
+    
     client.value = { nom: '', prenom: '', adresse: '', telephone: '' }
     equipements.value = { carte: '', decodeur: '', kit: '', parabole: '' }
     toucheEquip.value = { carte: false, decodeur: false, kit: false, parabole: false }
@@ -140,14 +141,13 @@ async function enregistrer() {
     <MessageAlerte v-if="erreur" type="erreur" :message="erreur" />
     <MessageAlerte v-if="succes" type="succes" :message="succes" />
 
-    <form @submit.prevent="enregistrer">
+    <form @submit.prevent="enregistrer" novalidate>
       <FormulaireClient ref="formulaireClientRef" v-model="client" />
 
       <div class="carte-client">
         <h3 class="carte-titre">Équipements (4 numéros)</h3>
         
         <div class="grille-champs">
-          <!-- CARTE -->
           <div class="champ-groupe">
             <label>Numéro de carte (14 chiffres)</label>
             <div class="input-avec-icone">
@@ -158,13 +158,11 @@ async function enregistrer() {
                 :class="{ 'champ-invalide': estInvalideEquip('carte'), 'champ-valide': estValideEquip('carte') }"
                 inputmode="numeric" 
                 placeholder="Ex: 27959897237487" 
-                required 
               />
             </div>
             <span v-if="estInvalideEquip('carte')" class="message-erreur">{{ erreursEquip.carte }}</span>
           </div>
 
-          <!-- DECODEUR -->
           <div class="champ-groupe">
             <label>Numéro décodeur (14 chiffres)</label>
             <div class="input-avec-icone">
@@ -175,13 +173,11 @@ async function enregistrer() {
                 :class="{ 'champ-invalide': estInvalideEquip('decodeur'), 'champ-valide': estValideEquip('decodeur') }"
                 inputmode="numeric" 
                 placeholder="Ex: 24510294850715" 
-                required 
               />
             </div>
             <span v-if="estInvalideEquip('decodeur')" class="message-erreur">{{ erreursEquip.decodeur }}</span>
           </div>
 
-          <!-- KIT -->
           <div class="champ-groupe">
             <label>Numéro kit (7 chiffres)</label>
             <div class="input-avec-icone">
@@ -192,13 +188,11 @@ async function enregistrer() {
                 :class="{ 'champ-invalide': estInvalideEquip('kit'), 'champ-valide': estValideEquip('kit') }"
                 inputmode="numeric" 
                 placeholder="Ex: 0001405" 
-                required 
               />
             </div>
             <span v-if="estInvalideEquip('kit')" class="message-erreur">{{ erreursEquip.kit }}</span>
           </div>
 
-          <!-- PARABOLE -->
           <div class="champ-groupe">
             <label>Numéro parabole (7/8 chiffres)</label>
             <div class="input-avec-icone">
@@ -209,7 +203,6 @@ async function enregistrer() {
                 :class="{ 'champ-invalide': estInvalideEquip('parabole'), 'champ-valide': estValideEquip('parabole') }"
                 inputmode="numeric" 
                 placeholder="Ex: 00101259" 
-                required 
               />
             </div>
             <span v-if="estInvalideEquip('parabole')" class="message-erreur">{{ erreursEquip.parabole }}</span>
