@@ -19,18 +19,51 @@ const succes = ref('')
 const chargement = ref(false)
 const formulaireClientRef = ref(null)
 
-const bouquetSelectionne = computed(() =>
-  bouquets.value.find(b => b.codebq === codebq.value)
-)
+// --- VALIDATION DES ÉQUIPEMENTS ---
+const toucheEquip = ref({ carte: false, decodeur: false, kit: false, parabole: false })
 
+const erreursEquip = computed(() => {
+  const e = {}
+  const { carte, decodeur, kit, parabole } = equipements.value
+
+  // CARTE
+  if (carte) {
+    if (/[^0-9]/.test(carte)) e.carte = 'Ne doit contenir que des chiffres.'
+    else if (carte.length !== 14) e.carte = 'Doit comporter exactement 14 chiffres.'
+  }
+
+  // DÉCODEUR
+  if (decodeur) {
+    if (/[^0-9]/.test(decodeur)) e.decodeur = 'Ne doit contenir que des chiffres.'
+    else if (decodeur.length !== 14) e.decodeur = 'Doit comporter exactement 14 chiffres.'
+  }
+
+  // KIT
+  if (kit) {
+    if (/[^0-9]/.test(kit)) e.kit = 'Ne doit contenir que des chiffres.'
+    else if (kit.length !== 7) e.kit = 'Doit comporter exactement 7 chiffres.'
+  }
+
+  // PARABOLE
+  if (parabole) {
+    if (/[^0-9]/.test(parabole)) e.parabole = 'Ne doit contenir que des chiffres.'
+    else if (parabole.length < 7 || parabole.length > 8) e.parabole = 'Doit comporter 7 ou 8 chiffres.'
+  }
+
+  return e
+})
+
+const estInvalideEquip = (champ) => toucheEquip.value[champ] && !!erreursEquip.value[champ]
+const estValideEquip = (champ) => toucheEquip.value[champ] && equipements.value[champ] && !erreursEquip.value[champ]
+
+// --- LOGIQUE MÉTIER ---
+const bouquetSelectionne = computed(() => bouquets.value.find(b => b.codebq === codebq.value))
 const montantDu = computed(() => {
   if (!bouquetSelectionne.value) return prixEquipement.value
   return prixEquipement.value + bouquetSelectionne.value.prix * nombrePeriodes.value
 })
 
-watch(montantDu, (nouveauMontant) => {
-  montantRecu.value = nouveauMontant
-})
+watch(montantDu, (nouveauMontant) => { montantRecu.value = nouveauMontant })
 
 onMounted(async () => {
   try {
@@ -55,6 +88,20 @@ async function enregistrer() {
     }
   }
 
+  // On force l'affichage des erreurs d'équipements au clic sur Enregistrer
+  toucheEquip.value = { carte: true, decodeur: true, kit: true, parabole: true }
+  
+  const { carte, decodeur, kit, parabole } = equipements.value
+  if (!carte || !decodeur || !kit || !parabole) {
+    erreur.value = 'Tous les numéros d\'équipement sont obligatoires.'
+    return
+  }
+  
+  if (Object.keys(erreursEquip.value).length > 0) {
+    erreur.value = 'Veuillez vérifier les numéros d\'équipement (chiffres et longueur).'
+    return
+  }
+
   if (Number(montantRecu.value) !== montantDu.value) {
     erreur.value = `Le montant reçu doit être exactement de ${montantDu.value} Ar.`
     return
@@ -72,6 +119,7 @@ async function enregistrer() {
     succes.value = 'Inscription réussie ! Numéro client : ' + r.numclient
     client.value = { nom: '', prenom: '', adresse: '', telephone: '' }
     equipements.value = { carte: '', decodeur: '', kit: '', parabole: '' }
+    toucheEquip.value = { carte: false, decodeur: false, kit: false, parabole: false }
     nombrePeriodes.value = 1
     montantRecu.value = montantDu.value
   } catch (e) {
@@ -93,11 +141,8 @@ async function enregistrer() {
     <MessageAlerte v-if="succes" type="succes" :message="succes" />
 
     <form @submit.prevent="enregistrer">
-      
-      <!-- INFOS CLIENT -->
       <FormulaireClient ref="formulaireClientRef" v-model="client" />
 
-      <!-- NOUVEAU DESIGN : CARTE ÉQUIPEMENTS -->
       <div class="carte-client">
         <h3 class="carte-titre">Équipements (4 numéros)</h3>
         
@@ -107,40 +152,71 @@ async function enregistrer() {
             <label>Numéro de carte (14 chiffres)</label>
             <div class="input-avec-icone">
               <CreditCard class="icone" :size="18" />
-              <input v-model="equipements.carte" required maxlength="14" placeholder="Ex: 12345678901234" />
+              <input 
+                v-model="equipements.carte" 
+                @blur="toucheEquip.carte = true"
+                :class="{ 'champ-invalide': estInvalideEquip('carte'), 'champ-valide': estValideEquip('carte') }"
+                inputmode="numeric" 
+                placeholder="Ex: 27959897237487" 
+                required 
+              />
             </div>
+            <span v-if="estInvalideEquip('carte')" class="message-erreur">{{ erreursEquip.carte }}</span>
           </div>
 
           <!-- DECODEUR -->
           <div class="champ-groupe">
-            <label>Numéro décodeur</label>
+            <label>Numéro décodeur (14 chiffres)</label>
             <div class="input-avec-icone">
               <Tv class="icone" :size="18" />
-              <input v-model="equipements.decodeur" required placeholder="Ex: D-001" />
+              <input 
+                v-model="equipements.decodeur" 
+                @blur="toucheEquip.decodeur = true"
+                :class="{ 'champ-invalide': estInvalideEquip('decodeur'), 'champ-valide': estValideEquip('decodeur') }"
+                inputmode="numeric" 
+                placeholder="Ex: 24510294850715" 
+                required 
+              />
             </div>
+            <span v-if="estInvalideEquip('decodeur')" class="message-erreur">{{ erreursEquip.decodeur }}</span>
           </div>
 
           <!-- KIT -->
           <div class="champ-groupe">
-            <label>Numéro kit</label>
+            <label>Numéro kit (7 chiffres)</label>
             <div class="input-avec-icone">
               <Package class="icone" :size="18" />
-              <input v-model="equipements.kit" required placeholder="Ex: K-001" />
+              <input 
+                v-model="equipements.kit" 
+                @blur="toucheEquip.kit = true"
+                :class="{ 'champ-invalide': estInvalideEquip('kit'), 'champ-valide': estValideEquip('kit') }"
+                inputmode="numeric" 
+                placeholder="Ex: 0001405" 
+                required 
+              />
             </div>
+            <span v-if="estInvalideEquip('kit')" class="message-erreur">{{ erreursEquip.kit }}</span>
           </div>
 
           <!-- PARABOLE -->
           <div class="champ-groupe">
-            <label>Numéro parabole</label>
+            <label>Numéro parabole (7/8 chiffres)</label>
             <div class="input-avec-icone">
               <Satellite class="icone" :size="18" />
-              <input v-model="equipements.parabole" required placeholder="Ex: P-001" />
+              <input 
+                v-model="equipements.parabole" 
+                @blur="toucheEquip.parabole = true"
+                :class="{ 'champ-invalide': estInvalideEquip('parabole'), 'champ-valide': estValideEquip('parabole') }"
+                inputmode="numeric" 
+                placeholder="Ex: 00101259" 
+                required 
+              />
             </div>
+            <span v-if="estInvalideEquip('parabole')" class="message-erreur">{{ erreursEquip.parabole }}</span>
           </div>
         </div>
       </div>
 
-      <!-- ABONNEMENT ET PAIEMENT (On garde ton design actuel centré) -->
       <div class="formulaire">
         <fieldset>
           <legend>Abonnement</legend>
@@ -158,7 +234,7 @@ async function enregistrer() {
 
         <fieldset>
           <legend>Paiement</legend>
-          <p style="font-size: 1.1rem; margin-bottom: 1rem; color: #1f2937;">
+          <p style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-main);">
             Montant à payer : <strong>{{ montantDu }} Ar</strong>
           </p>
           <label>Montant reçu (Ar)
@@ -236,6 +312,10 @@ async function enregistrer() {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
+
+.champ-invalide { border-color: #dc2626 !important; background: rgba(220, 38, 38, 0.05) !important; }
+.champ-valide { border-color: #16a34a !important; background: rgba(22, 163, 74, 0.05) !important; }
+.message-erreur { color: #ef4444; font-size: 0.75rem; font-weight: 500; margin-top: 0.1rem; }
 
 @media (max-width: 600px) {
   .grille-champs { grid-template-columns: 1fr; }
