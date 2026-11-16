@@ -21,7 +21,13 @@ class Auth
             'nom' => $utilisateur['nom_complet'],
         ];
     }
-
+    public static function exigerConnexion(): void
+    {
+        if (self::utilisateur() === null) {
+            Response::erreur('Connexion requise.', 401);
+        }
+    }
+    
     public static function deconnecter(): void
     {
         self::demarrerSession();
@@ -33,12 +39,5 @@ class Auth
     {
         self::demarrerSession();
         return $_SESSION['utilisateur'] ?? null;
-    }
-
-    public static function exigerConnexion(): void
-    {
-        if (self::utilisateur() === null) {
-            Response::erreur('Connexion requise.', 401);
-        }
     }
 }
