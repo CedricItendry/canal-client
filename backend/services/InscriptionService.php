@@ -7,10 +7,6 @@ require_once __DIR__ . '/../models/Equipement.php';
 require_once __DIR__ . '/../models/Abonnement.php';
 require_once __DIR__ . '/../models/Bouquet.php';
 require_once __DIR__ . '/AbonnementService.php';
-require_once __DIR__ . '/../models/Inscription.php';
-require_once __DIR__ . '/../models/Abonnement.php';
-require_once __DIR__ . '/AbonnementService.php';
-
 class InscriptionService
 {
     private const TYPES_EQUIPEMENT = ['carte', 'decodeur', 'kit', 'parabole'];
@@ -69,11 +65,9 @@ class InscriptionService
         $montantEquipement = PRIX_EQUIPEMENT_COMPLET;
         $montantAbonnement = round((float) $bouquet['prix'] * $periodes, 2);
         $total = $montantEquipement + $montantAbonnement;
-
         if (abs($montantRecu - $total) > 0.001) {
             throw new InvalidArgumentException("Le montant reçu doit être égal au montant dû : $total.");
         }
-
         // Enregistrement (actions 5 à 8), en une seule transaction
         $pdo = connecter();
         $pdo->beginTransaction();
@@ -90,7 +84,6 @@ class InscriptionService
             $pdo->rollBack();
             throw $e;
         }
-
         // Données du reçu (action 9)
         return [
             'numclient' => $numclient,
