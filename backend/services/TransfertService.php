@@ -71,9 +71,11 @@ class TransfertService
             throw new InvalidArgumentException("Le paiement doit être intégral : $montantDu.");
         }
 
-        // Le nouveau client n'a pas d'abonnement précédent : l'abonnement commence aujourd'hui
-        [$debut, $fin] = AbonnementService::calculerDates(null, $periodes, date('Y-m-d'));
-
+           // Le nouveau client n'a pas d'abonnement précédent : l'abonnement commence aujourd'hui
+            $debut = date('Y-m-d');
+            $dateFin = new DateTime($debut);
+            $dateFin->modify('+' . ($periodes * DUREE_PERIODE_JOURS) . ' days');
+            $fin = $dateFin->format('Y-m-d');
         // Enregistrement, en une seule transaction
         $pdo = connecter();
         $pdo->beginTransaction();
