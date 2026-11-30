@@ -1,17 +1,16 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { listerBouquets } from '../../services/bouquetsApi'
-import { transfererEquipement } from '../../services/clientsApi'
+import { transfererEquipement, rechercherClients, ficheClient } from '../../services/clientsApi'
 import { formaterMontant } from '../../utils/formats'
 import { formaterDate } from '../../utils/dates'
 import FormulaireClient from '../../components/clients/FormulaireClient.vue'
 import ChoixBouquet from '../../components/abonnements/ChoixBouquet.vue'
 import MessageAlerte from '../../components/commun/MessageAlerte.vue'
-import { CreditCard, Tv, Package, Satellite } from 'lucide-vue-next'
+import { Search, CreditCard, Tv, Package, Satellite, ArrowRightLeft } from 'lucide-vue-next'
 
 // --- ÉTATS ---
 const bouquets = ref([])
-const equipements = ref({ carte: '', decodeur: '', kit: '', parabole: '' })
 const client = ref({ nom: '', prenom: '', adresse: '', telephone: '' })
 const codebq = ref('A')
 const periodes = ref(1)
@@ -21,31 +20,12 @@ const erreur = ref('')
 const succes = ref('')
 const nouveauClient = ref(null)
 
-// --- VALIDATION DES ÉQUIPEMENTS ---
-const toucheEquip = ref({ carte: false, decodeur: false, kit: false, parabole: false })
-
-const erreursEquip = computed(() => {
-  const e = {}
-  const { carte, decodeur, kit, parabole } = equipements.value
-
-  // On ne valide que si le champ est rempli (car un transfert peut être partiel)
-  if (carte && carte.length !== 14) e.carte = 'La carte doit comporter exactement 14 chiffres.'
-  if (decodeur && decodeur.length !== 14) e.decodeur = 'Le décodeur doit comporter exactement 14 chiffres.'
-  if (kit && kit.length !== 7) e.kit = 'Le kit doit comporter exactement 7 chiffres.'
-  if (parabole && (parabole.length < 7 || parabole.length > 8)) e.parabole = 'La parabole doit comporter 7 ou 8 chiffres.'
-
-  return e
-})
-
-const estInvalideEquip = (champ) => toucheEquip.value[champ] && !!erreursEquip.value[champ]
-const estValideEquip = (champ) => toucheEquip.value[champ] && equipements.value[champ] && !erreursEquip.value[champ]
-
-// Empêche la saisie de lettres et coupe si c'est trop long
-function filtrerChiffres(champ, event, maxLength) {
-  let valeur = event.target.value.replace(/\D/g, '')
-  if (valeur.length > maxLength) valeur = valeur.slice(0, maxLength)
-  equipements.value[champ] = valeur
-}
+// --- RECHERCHE DE L'ANCIEN CLIENT ---
+const recherche = ref('')
+const resultatsRecherche = ref([])
+const clientRechercheSelectionne = ref(null) // L'ancien propriétaire
+const equipementsTrouves = ref([])
+const equipementsSelectionnes = ref([]) // Tableau des numéros cochés
 
 // --- CALCULS ---
 const montantDu = computed(() => {
@@ -65,38 +45,66 @@ onMounted(async () => {
   }
 })
 
-function reinitialiser() {
-  equipements.value = { carte: '', decodeur: '', kit: '', parabole: '' }
+// --- LOGIQUE DE RECHERCHE ---
+async function chercherAncienClient() {
+  if (!recherche.value) return
+  erreur.value = ''
+  try {
+    resultatsRecherche.value = await rechercherClients(recherche.value)
+  } catch (e) {
+    erreur.value = e.message
+  }
+}
+
+async function selectionnerAncienClient(numclient) {
+  try {
+    const fiche = await ficheClient(numclient)
+    clientRechercheSelectionne.value = fiche.client
+    equipementsTrouves.value = fiche.equipements
+    equipementsSelectionnes.value = [] // On réinitialise les cases cochées
+    resultatsRecherche.value = []
+    recherche.value = ''
+  } catch (e) {
+    erreur.value = e.message
+  }
+}
+
+// Gestion des cases à cocher
+function basculerEquipement(numero) {
+  if (equipementsSelectionnes.value.includes(numero)) {
+    equipementsSelectionnes.value = equipementsSelectionnes.value.filter(n => n !== numero)
+  } else {
+    equipementsSelectionnes.value.push(numero)
+  }
+}
+
+function reinitialiserTout() {
+  clientRechercheSelectionne.value = null
+  equipementsTrouves.value = []
+  equipementsSelectionnes.value = []
   client.value = { nom: '', prenom: '', adresse: '', telephone: '' }
   codebq.value = 'A'
   periodes.value = 1
-  toucheEquip.value = { carte: false, decodeur: false, kit: false, parabole: false }
 }
 
+// --- ENREGISTREMENT DU TRANSFERT ---
 async function enregistrer() {
   erreur.value = ''
   succes.value = ''
   nouveauClient.value = null
   
-  // 1. Vérification des équipements (on force l'affichage des erreurs)
-  toucheEquip.value = { carte: true, decodeur: true, kit: true, parabole: true }
-  if (Object.keys(erreursEquip.value).length > 0) {
-    erreur.value = 'Veuillez vérifier le nombre de chiffres des équipements.'
+  if (!clientRechercheSelectionne.value) {
+    erreur.value = 'Veuillez d\'abord sélectionner l\'ancien propriétaire.'
+    return
+  }
+  if (equipementsSelectionnes.value.length === 0) {
+    erreur.value = 'Veuillez cocher au moins un équipement à transférer.'
     return
   }
 
-  // 2. Vérification qu'au moins un équipement est saisi
-  const aUnEquipement = Object.values(equipements.value).some(val => val !== '')
-  if (!aUnEquipement) {
-    erreur.value = 'Veuillez saisir au moins un numéro d\'équipement à transférer.'
-    return
-  }
-
-  // 3. Envoi au serveur
   try {
     const resultat = await transfererEquipement({
-      // On filtre pour n'envoyer que les équipements qui ont été saisis
-      numeros: Object.values(equipements.value).filter(val => val !== ''),
+      numeros: equipementsSelectionnes.value,
       client: client.value,
       codebq: codebq.value,
       nombre_periodes: periodes.value,
@@ -104,11 +112,9 @@ async function enregistrer() {
     })
     
     nouveauClient.value = resultat.numclient
-    succes.value =
-      `Transfert enregistré. Nouveau client n° ${resultat.numclient}, ` +
-      `abonnement du ${formaterDate(resultat.date_debut)} au ${formaterDate(resultat.date_fin)}.`
+    succes.value = `Transfert enregistré. Nouveau client n° ${resultat.numclient}, abonnement du ${formaterDate(resultat.date_debut)} au ${formaterDate(resultat.date_fin)}.`
     
-    reinitialiser()
+    reinitialiserTout()
   } catch (e) {
     erreur.value = e.message
   }
@@ -135,109 +141,102 @@ async function enregistrer() {
 
     <form @submit.prevent="enregistrer">
       
-      <!-- ÉQUIPEMENTS AVEC LE NOUVEAU DESIGN -->
+      <!-- ÉTAPE 1 : RECHERCHE DE L'ANCIEN PROPRIÉTAIRE -->
       <div class="carte-client">
-        <h3 class="carte-titre">Équipements cédés</h3>
-        <p class="aide">Laissez vide ce qui n'est pas cédé.</p>
+        <h3 class="carte-titre">1. Ancien propriétaire</h3>
         
-        <div class="grille-champs">
-          <!-- CARTE -->
-          <div class="champ-groupe">
-            <label>Numéro de carte (14 chiffres)</label>
-            <div class="input-avec-icone">
-              <CreditCard class="icone" :size="18" />
-              <input 
-                :value="equipements.carte" 
-                @input="filtrerChiffres('carte', $event, 14)"
-                @blur="toucheEquip.carte = true"
-                :class="{ 'champ-invalide': estInvalideEquip('carte'), 'champ-valide': estValideEquip('carte') }"
-                inputmode="numeric" 
-                placeholder="Ex: 27959897237487" 
-              />
-            </div>
-            <span v-if="estInvalideEquip('carte')" class="message-erreur">{{ erreursEquip.carte }}</span>
+        <div v-if="!clientRechercheSelectionne" class="recherche-container">
+          <div class="recherche">
+            <input 
+              v-model="recherche" 
+              type="text" 
+              placeholder="Nom, prénom ou n° de carte de l'ancien client..." 
+              @keyup.enter="chercherAncienClient"
+            />
+            <button type="button" @click="chercherAncienClient">
+              <Search :size="18" /> Chercher
+            </button>
           </div>
 
-          <!-- DECODEUR -->
-          <div class="champ-groupe">
-            <label>Numéro décodeur (14 chiffres)</label>
-            <div class="input-avec-icone">
-              <Tv class="icone" :size="18" />
-              <input 
-                :value="equipements.decodeur" 
-                @input="filtrerChiffres('decodeur', $event, 14)"
-                @blur="toucheEquip.decodeur = true"
-                :class="{ 'champ-invalide': estInvalideEquip('decodeur'), 'champ-valide': estValideEquip('decodeur') }"
-                inputmode="numeric" 
-                placeholder="Ex: 24510294850715" 
-              />
-            </div>
-            <span v-if="estInvalideEquip('decodeur')" class="message-erreur">{{ erreursEquip.decodeur }}</span>
-          </div>
+          <ul v-if="resultatsRecherche.length > 0" class="liste-resultats">
+            <li v-for="c in resultatsRecherche" :key="c.numclient" @click="selectionnerAncienClient(c.numclient)">
+              <strong>{{ c.nom }} {{ c.prenom }}</strong> (N° {{ c.numclient }})
+            </li>
+          </ul>
+        </div>
 
-          <!-- KIT -->
-          <div class="champ-groupe">
-            <label>Numéro kit (7 chiffres)</label>
-            <div class="input-avec-icone">
-              <Package class="icone" :size="18" />
-              <input 
-                :value="equipements.kit" 
-                @input="filtrerChiffres('kit', $event, 7)"
-                @blur="toucheEquip.kit = true"
-                :class="{ 'champ-invalide': estInvalideEquip('kit'), 'champ-valide': estValideEquip('kit') }"
-                inputmode="numeric" 
-                placeholder="Ex: 0001405" 
-              />
-            </div>
-            <span v-if="estInvalideEquip('kit')" class="message-erreur">{{ erreursEquip.kit }}</span>
-          </div>
+        <!-- SI UN CLIENT EST SÉLECTIONNÉ -->
+        <div v-else class="client-selectionne">
+          <p>Ancien propriétaire sélectionné : <strong>{{ clientRechercheSelectionne.nom }} {{ clientRechercheSelectionne.prenom }}</strong></p>
+          <button type="button" class="bouton-annuler" @click="reinitialiserTout">Changer d'ancien propriétaire</button>
+        </div>
+      </div>
 
-          <!-- PARABOLE -->
-          <div class="champ-groupe">
-            <label>Numéro parabole (7/8 chiffres)</label>
-            <div class="input-avec-icone">
-              <Satellite class="icone" :size="18" />
-              <input 
-                :value="equipements.parabole" 
-                @input="filtrerChiffres('parabole', $event, 8)"
-                @blur="toucheEquip.parabole = true"
-                :class="{ 'champ-invalide': estInvalideEquip('parabole'), 'champ-valide': estValideEquip('parabole') }"
-                inputmode="numeric" 
-                placeholder="Ex: 00101259" 
-              />
+      <!-- ÉTAPE 2 : SÉLECTION DES ÉQUIPEMENTS (Cases à cocher) -->
+      <div v-if="clientRechercheSelectionne" class="carte-client">
+        <h3 class="carte-titre">2. Équipements à céder</h3>
+        <p class="aide">Cochez les équipements que l'ancien client cède au nouveau.</p>
+        
+        <div v-if="equipementsTrouves.length === 0" class="alerte alerte-erreur">
+          Cet ancien client n'a aucun équipement enregistré à son nom.
+        </div>
+
+        <div v-else class="grille-cases">
+          <div 
+            v-for="eq in equipementsTrouves" 
+            :key="eq.numero" 
+            class="case-equipement"
+            :class="{ 'case-active': equipementsSelectionnes.includes(eq.numero) }"
+            @click="basculerEquipement(eq.numero)"
+          >
+            <input 
+              type="checkbox" 
+              :value="eq.numero" 
+              :checked="equipementsSelectionnes.includes(eq.numero)"
+              @click.stop="basculerEquipement(eq.numero)"
+            />
+            <div class="icone-type">
+              <CreditCard v-if="eq.type_equipement === 'carte'" :size="20" />
+              <Tv v-else-if="eq.type_equipement === 'decodeur'" :size="20" />
+              <Package v-else-if="eq.type_equipement === 'kit'" :size="20" />
+              <Satellite v-else :size="20" />
             </div>
-            <span v-if="estInvalideEquip('parabole')" class="message-erreur">{{ erreursEquip.parabole }}</span>
+            <div class="info-eq">
+              <span class="type">{{ eq.type_equipement }}</span>
+              <span class="numero">{{ eq.numero }}</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- NOUVEAU CLIENT -->
-      <FormulaireClient v-model="client" />
+      <!-- ÉTAPE 3 : NOUVEAU CLIENT ET PAIEMENT -->
+      <div v-if="clientRechercheSelectionne && equipementsSelectionnes.length > 0" class="nouvelle-etape">
+        <FormulaireClient v-model="client" />
 
-      <!-- ABONNEMENT & PAIEMENT -->
-      <div class="formulaire">
-        <ChoixBouquet v-model:codebq="codebq" v-model:periodes="periodes" :bouquets="bouquets" />
+        <div class="formulaire">
+          <ChoixBouquet v-model:codebq="codebq" v-model:periodes="periodes" :bouquets="bouquets" />
 
-        <fieldset>
-          <legend>Paiement</legend>
-          <p style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-main);">
-            Montant dû : <strong>{{ formaterMontant(montantDu) }}</strong>
-          </p>
-          <label>Montant reçu
-            <input v-model.number="montantRecu" type="number" required />
-          </label>
-        </fieldset>
+          <fieldset>
+            <legend>Paiement</legend>
+            <p style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-main);">
+              Montant dû : <strong>{{ formaterMontant(montantDu) }}</strong>
+            </p>
+            <label>Montant reçu
+              <input v-model.number="montantRecu" type="number" required />
+            </label>
+          </fieldset>
 
-        <button type="submit" style="width: 100%; padding: 0.8rem;">
-          Enregistrer le transfert
-        </button>
+          <button type="submit" style="width: 100%; padding: 0.8rem; background: #16a34a;">
+            <ArrowRightLeft :size="18" /> Valider le transfert
+          </button>
+        </div>
       </div>
+
     </form>
   </section>
 </template>
 
 <style scoped>
-/* Design des cartes (identique à l'inscription) */
 .carte-client {
   max-width: 48rem;
   margin: 0 auto 1.5rem auto;
@@ -250,7 +249,7 @@ async function enregistrer() {
 
 .carte-titre {
   margin-top: 0;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.5rem;
   color: var(--text-main);
   font-size: 1.1rem;
 }
@@ -258,59 +257,57 @@ async function enregistrer() {
 .aide {
   font-size: 0.85rem;
   color: var(--text-muted);
-  margin-bottom: 1.5rem;
-  border-bottom: 2px solid var(--border-color);
-  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
 }
 
-.grille-champs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
+/* Recherche */
+.recherche-container { margin-top: 1rem; }
+.liste-resultats {
+  list-style: none; padding: 0; margin-top: 0.5rem;
+  border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden;
 }
-
-.champ-groupe { display: flex; flex-direction: column; gap: 0.35rem; }
-
-.champ-groupe label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  text-align: left;
+.liste-resultats li {
+  padding: 0.75rem; cursor: pointer; border-bottom: 1px solid var(--border-color);
+  background: var(--input-bg); color: var(--text-main);
 }
+.liste-resultats li:hover { background: var(--border-color); }
 
-.input-avec-icone { position: relative; display: flex; align-items: center; }
-
-.input-avec-icone .icone {
-  position: absolute;
-  left: 0.75rem;
-  color: var(--text-muted);
-  pointer-events: none;
+.client-selectionne {
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(22, 163, 74, 0.1); padding: 1rem; border-radius: 6px;
+  border: 1px solid #16a34a; color: var(--text-main);
 }
+.client-selectionne p { margin: 0; }
+.bouton-annuler { background: #9ca3af; padding: 0.3rem 0.6rem; font-size: 0.8rem; border: none; color: white; border-radius: 4px; cursor: pointer;}
 
-.input-avec-icone input {
-  width: 100%;
-  padding: 0.6rem 0.75rem 0.6rem 2.5rem;
-  border: 1px solid var(--border-color);
-  background: var(--input-bg);
-  color: var(--text-main);
-  border-radius: 6px;
-  font-size: 0.95rem;
-  transition: all 0.2s;
+/* Grille des équipements (Cases à cocher) */
+.grille-cases {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
 }
-
-.input-avec-icone input:focus {
-  outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+.case-equipement {
+  display: flex; align-items: center; gap: 0.75rem; padding: 1rem;
+  border: 2px solid var(--border-color); border-radius: 8px;
+  cursor: pointer; transition: all 0.2s; background: var(--input-bg);
 }
+.case-equipement:hover { border-color: #3b82f6; }
+.case-active { border-color: #16a34a; background: rgba(22, 163, 74, 0.1); }
 
-/* Validation */
-.champ-invalide { border-color: #dc2626 !important; background: rgba(220, 38, 38, 0.05) !important; }
-.champ-valide { border-color: #16a34a !important; background: rgba(22, 163, 74, 0.05) !important; }
-.message-erreur { color: #ef4444; font-size: 0.75rem; font-weight: 500; margin-top: 0.1rem; }
+.case-equipement input[type="checkbox"] {
+  width: 18px; height: 18px; cursor: pointer; accent-color: #16a34a;
+}
+.icone-type { color: var(--text-muted); }
+.case-active .icone-type { color: #16a34a; }
+
+.info-eq { display: flex; flex-direction: column; }
+.info-eq .type { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: bold; }
+.info-eq .numero { font-size: 0.95rem; font-family: monospace; font-weight: 600; color: var(--text-main); }
+
+/* Animation d'apparition */
+.nouvelle-etape { animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 600px) {
-  .grille-champs { grid-template-columns: 1fr; }
-  .carte-client { padding: 1rem; margin-bottom: 1rem; }
+  .grille-cases { grid-template-columns: 1fr; }
+  .carte-client { padding: 1rem; }
 }
 </style>
