@@ -6,26 +6,26 @@ import { formaterMontant } from '../../utils/formats'
 import { formaterDate } from '../../utils/dates'
 import FormulaireClient from '../../components/clients/FormulaireClient.vue'
 import ChoixBouquet from '../../components/abonnements/ChoixBouquet.vue'
-import MessageAlerte from '../../components/commun/MessageAlerte.vue'
+// import MessageAlerte from '../../components/commun/MessageAlerte.vue' // Plus besoin
+import { useToastStore } from '../../stores/toast' // Import du toast
 import { Search, CreditCard, Tv, Package, Satellite, ArrowRightLeft } from 'lucide-vue-next'
 
 // --- ÉTATS ---
+const toast = useToastStore() // On initialise le toast
 const bouquets = ref([])
 const client = ref({ nom: '', prenom: '', adresse: '', telephone: '' })
 const codebq = ref('A')
 const periodes = ref(1)
 const montantRecu = ref(0)
 
-const erreur = ref('')
-const succes = ref('')
 const nouveauClient = ref(null)
 
 // --- RECHERCHE DE L'ANCIEN CLIENT ---
 const recherche = ref('')
 const resultatsRecherche = ref([])
-const clientRechercheSelectionne = ref(null) // L'ancien propriétaire
+const clientRechercheSelectionne = ref(null)
 const equipementsTrouves = ref([])
-const equipementsSelectionnes = ref([]) // Tableau des numéros cochés
+const equipementsSelectionnes = ref([])
 
 // --- CALCULS ---
 const montantDu = computed(() => {
@@ -41,18 +41,18 @@ onMounted(async () => {
   try {
     bouquets.value = await listerBouquets()
   } catch (e) {
-    erreur.value = e.message
+    toast.erreur(e.message)
   }
 })
 
 // --- LOGIQUE DE RECHERCHE ---
 async function chercherAncienClient() {
   if (!recherche.value) return
-  erreur.value = ''
+  
   try {
     resultatsRecherche.value = await rechercherClients(recherche.value)
   } catch (e) {
-    erreur.value = e.message
+    toast.erreur(e.message) // Remplacement de erreur.value
   }
 }
 
@@ -61,11 +61,11 @@ async function selectionnerAncienClient(numclient) {
     const fiche = await ficheClient(numclient)
     clientRechercheSelectionne.value = fiche.client
     equipementsTrouves.value = fiche.equipements
-    equipementsSelectionnes.value = [] // On réinitialise les cases cochées
+    equipementsSelectionnes.value = []
     resultatsRecherche.value = []
     recherche.value = ''
   } catch (e) {
-    erreur.value = e.message
+    toast.erreur(e.message) // Remplacement
   }
 }
 
@@ -89,16 +89,14 @@ function reinitialiserTout() {
 
 // --- ENREGISTREMENT DU TRANSFERT ---
 async function enregistrer() {
-  erreur.value = ''
-  succes.value = ''
   nouveauClient.value = null
   
   if (!clientRechercheSelectionne.value) {
-    erreur.value = 'Veuillez d\'abord sélectionner l\'ancien propriétaire.'
+    toast.erreur('Veuillez d\'abord sélectionner l\'ancien propriétaire.')
     return
   }
   if (equipementsSelectionnes.value.length === 0) {
-    erreur.value = 'Veuillez cocher au moins un équipement à transférer.'
+    toast.erreur('Veuillez cocher au moins un équipement à transférer.')
     return
   }
 
@@ -112,11 +110,11 @@ async function enregistrer() {
     })
     
     nouveauClient.value = resultat.numclient
-    succes.value = `Transfert enregistré. Nouveau client n° ${resultat.numclient}, abonnement du ${formaterDate(resultat.date_debut)} au ${formaterDate(resultat.date_fin)}.`
+    toast.succes(`Transfert enregistré. Nouveau client n° ${resultat.numclient}.`)
     
     reinitialiserTout()
   } catch (e) {
-    erreur.value = e.message
+    toast.erreur(e.message) // Remplacement
   }
 }
 </script>
@@ -130,9 +128,7 @@ async function enregistrer() {
 
     <h1>Transfert d'équipement</h1>
     
-    <MessageAlerte v-if="erreur" :message="erreur" type="erreur" />
-    <MessageAlerte v-if="succes" type="succes" :message="succes" />
-    
+    <!-- On ne met plus MessageAlerte ici, le Toast s'en occupe -->
     <div v-if="nouveauClient" style="text-align: center; margin-bottom: 1rem;">
       <RouterLink :to="`/clients/${nouveauClient}`" class="bouton-action" style="padding: 0.5rem 1rem;">
         Voir la fiche du nouveau client
@@ -165,20 +161,18 @@ async function enregistrer() {
           </ul>
         </div>
 
-        <!-- SI UN CLIENT EST SÉLECTIONNÉ -->
         <div v-else class="client-selectionne">
-          <p>Ancien propriétaire sélectionné : <strong>{{ clientRechercheSelectionne.nom }} {{ clientRechercheSelectionne.prenom }}</strong></p>
-          <button type="button" class="bouton-annuler" @click="reinitialiserTout">Changer d'ancien propriétaire</button>
+          <p>Ancien propriétaire : <strong>{{ clientRechercheSelectionne.nom }} {{ clientRechercheSelectionne.prenom }}</strong></p>
+          <button type="button" class="bouton-annuler" @click="reinitialiserTout">Changer</button>
         </div>
       </div>
 
-      <!-- ÉTAPE 2 : SÉLECTION DES ÉQUIPEMENTS (Cases à cocher) -->
+      <!-- ÉTAPE 2 : SÉLECTION DES ÉQUIPEMENTS -->
       <div v-if="clientRechercheSelectionne" class="carte-client">
         <h3 class="carte-titre">2. Équipements à céder</h3>
-        <p class="aide">Cochez les équipements que l'ancien client cède au nouveau.</p>
         
         <div v-if="equipementsTrouves.length === 0" class="alerte alerte-erreur">
-          Cet ancien client n'a aucun équipement enregistré à son nom.
+          Cet ancien client n'a aucun équipement enregistré.
         </div>
 
         <div v-else class="grille-cases">
@@ -237,77 +231,32 @@ async function enregistrer() {
 </template>
 
 <style scoped>
+/* (Garde tes styles existants pour la carte-client, etc.) */
 .carte-client {
-  max-width: 48rem;
-  margin: 0 auto 1.5rem auto;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 1.5rem 2rem;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  max-width: 48rem; margin: 0 auto 1.5rem auto;
+  background: var(--bg-card); border: 1px solid var(--border-color);
+  border-radius: 8px; padding: 1.5rem 2rem; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 }
-
-.carte-titre {
-  margin-top: 0;
-  margin-bottom: 0.5rem;
-  color: var(--text-main);
-  font-size: 1.1rem;
-}
-
-.aide {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin-bottom: 1rem;
-}
-
-/* Recherche */
+.carte-titre { margin-top: 0; margin-bottom: 0.5rem; color: var(--text-main); font-size: 1.1rem; }
+.aide { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; }
 .recherche-container { margin-top: 1rem; }
-.liste-resultats {
-  list-style: none; padding: 0; margin-top: 0.5rem;
-  border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden;
-}
-.liste-resultats li {
-  padding: 0.75rem; cursor: pointer; border-bottom: 1px solid var(--border-color);
-  background: var(--input-bg); color: var(--text-main);
-}
+.liste-resultats { list-style: none; padding: 0; margin-top: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; }
+.liste-resultats li { padding: 0.75rem; cursor: pointer; border-bottom: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-main); }
 .liste-resultats li:hover { background: var(--border-color); }
-
-.client-selectionne {
-  display: flex; justify-content: space-between; align-items: center;
-  background: rgba(22, 163, 74, 0.1); padding: 1rem; border-radius: 6px;
-  border: 1px solid #16a34a; color: var(--text-main);
-}
+.client-selectionne { display: flex; justify-content: space-between; align-items: center; background: rgba(22, 163, 74, 0.1); padding: 1rem; border-radius: 6px; border: 1px solid #16a34a; color: var(--text-main); }
 .client-selectionne p { margin: 0; }
-.bouton-annuler { background: #9ca3af; padding: 0.3rem 0.6rem; font-size: 0.8rem; border: none; color: white; border-radius: 4px; cursor: pointer;}
-
-/* Grille des équipements (Cases à cocher) */
-.grille-cases {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
-}
-.case-equipement {
-  display: flex; align-items: center; gap: 0.75rem; padding: 1rem;
-  border: 2px solid var(--border-color); border-radius: 8px;
-  cursor: pointer; transition: all 0.2s; background: var(--input-bg);
-}
+.bouton-annuler { background: #9ca3af; padding: 0.3rem 0.6rem; font-size: 0.8rem; border: none; color: white; border-radius: 4px; cursor: pointer; }
+.grille-cases { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.case-equipement { display: flex; align-items: center; gap: 0.75rem; padding: 1rem; border: 2px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: all 0.2s; background: var(--input-bg); }
 .case-equipement:hover { border-color: #3b82f6; }
 .case-active { border-color: #16a34a; background: rgba(22, 163, 74, 0.1); }
-
-.case-equipement input[type="checkbox"] {
-  width: 18px; height: 18px; cursor: pointer; accent-color: #16a34a;
-}
+.case-equipement input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-color: #16a34a; }
 .icone-type { color: var(--text-muted); }
 .case-active .icone-type { color: #16a34a; }
-
 .info-eq { display: flex; flex-direction: column; }
 .info-eq .type { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: bold; }
 .info-eq .numero { font-size: 0.95rem; font-family: monospace; font-weight: 600; color: var(--text-main); }
-
-/* Animation d'apparition */
 .nouvelle-etape { animation: fadeIn 0.4s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-@media (max-width: 600px) {
-  .grille-cases { grid-template-columns: 1fr; }
-  .carte-client { padding: 1rem; }
-}
+@media (max-width: 600px) { .grille-cases { grid-template-columns: 1fr; } .carte-client { padding: 1rem; } }
 </style>

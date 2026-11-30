@@ -11,6 +11,28 @@ function updateChamp(champ, valeur) {
   emit('update:modelValue', { ...props.modelValue, [champ]: valeur })
 }
 
+// --- LA NOUVELLE FONCTION ICI ---
+function formaterTelephone(event) {
+  // On garde uniquement les chiffres
+  let chiffres = event.target.value.replace(/\D/g, '')
+  
+  // On limite à 10 chiffres max
+  if (chiffres.length > 10) chiffres = chiffres.slice(0, 10)
+  
+  // On formate avec des espaces
+  let formate = chiffres
+  if (chiffres.length > 6) {
+    formate = `${chiffres.slice(0, 3)} ${chiffres.slice(3, 5)} ${chiffres.slice(5, 8)} ${chiffres.slice(8, 10)}`
+  } else if (chiffres.length > 2) {
+    formate = `${chiffres.slice(0, 3)} ${chiffres.slice(3)}`
+  }
+
+  // On force l'affichage dans le champ et on met à jour la donnée
+  event.target.value = formate
+  updateChamp('telephone', formate)
+}
+// --------------------------------
+
 const touche = ref({ nom: false, prenom: false, telephone: false })
 
 const erreurs = computed(() => {
@@ -89,7 +111,7 @@ defineExpose({
         <span v-if="estInvalide('prenom')" class="message-erreur">{{ erreurs.prenom }}</span>
       </div>
 
-      <!-- ADRESSE (prend toute la largeur) -->
+      <!-- ADRESSE -->
       <div class="champ-groupe pleine-largeur">
         <label>Adresse complète</label>
         <div class="input-avec-icone">
@@ -103,16 +125,17 @@ defineExpose({
         </div>
       </div>
 
-      <!-- TELEPHONE -->
+      <!-- TELEPHONE (Modifié pour utiliser formaterTelephone) -->
       <div class="champ-groupe">
         <label>Téléphone</label>
         <div class="input-avec-icone">
           <Phone class="icone" :size="18" />
           <input
             :value="modelValue.telephone"
-            @input="updateChamp('telephone', $event.target.value)"
+            @input="formaterTelephone" 
             @blur="touche.telephone = true"
             :class="{ 'champ-invalide': estInvalide('telephone'), 'champ-valide': estValide('telephone') }"
+            inputmode="numeric"
             placeholder="Ex: 034 12 345 67"
             required
           />
@@ -124,6 +147,7 @@ defineExpose({
 </template>
 
 <style scoped>
+/* (Garde exactement les mêmes styles que tu avais pour la carte client) */
 .carte-client {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -148,63 +172,25 @@ defineExpose({
   gap: 1.25rem;
 }
 
-.champ-groupe {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
+.champ-groupe { display: flex; flex-direction: column; gap: 0.35rem; }
 .pleine-largeur { grid-column: span 2; }
 
-.champ-groupe label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-muted);
-}
+.champ-groupe label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
 
-.input-avec-icone {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
+.input-avec-icone { position: relative; display: flex; align-items: center; }
 
-.input-avec-icone .icone {
-  position: absolute;
-  left: 0.75rem;
-  color: var(--text-muted);
-  pointer-events: none;
-}
+.input-avec-icone .icone { position: absolute; left: 0.75rem; color: var(--text-muted); pointer-events: none; }
 
 .input-avec-icone input {
-  width: 100%;
-  padding: 0.6rem 0.75rem 0.6rem 2.5rem;
-  border: 1px solid var(--border-color);
-  background: var(--input-bg);
-  color: var(--text-main);
-  border-radius: 6px;
-  font-size: 0.95rem;
-  transition: all 0.2s;
+  width: 100%; padding: 0.6rem 0.75rem 0.6rem 2.5rem;
+  border: 1px solid var(--border-color); background: var(--input-bg);
+  color: var(--text-main); border-radius: 6px; font-size: 0.95rem; transition: all 0.2s;
 }
 
-.input-avec-icone input:focus {
-  outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
-}
+.input-avec-icone input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
 
-/* Validation - Adapté au mode sombre */
-.champ-invalide {
-  border-color: #dc2626 !important;
-  background: rgba(220, 38, 38, 0.05) !important;
-}
-.champ-invalide:focus { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2) !important; }
-
-.champ-valide {
-  border-color: #16a34a !important;
-  background: rgba(22, 163, 74, 0.05) !important;
-}
-.champ-valide:focus { box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2) !important; }
-
+.champ-invalide { border-color: #dc2626 !important; background: rgba(220, 38, 38, 0.05) !important; }
+.champ-valide { border-color: #16a34a !important; background: rgba(22, 163, 74, 0.05) !important; }
 .message-erreur { color: #ef4444; font-size: 0.75rem; font-weight: 500; margin-top: 0.1rem; }
 
 @media (max-width: 600px) {
