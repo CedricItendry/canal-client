@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ficheClient, modifierClient } from '../../services/clientsApi'
 import { listerBouquets } from '../../services/bouquetsApi'
@@ -25,12 +25,13 @@ const abonnements = ref([])
 const bouquets = ref([])
 const chargement = ref(true)
 
-// Installation
+// --- INSTALLATION ---
 const modaleInstallation = ref(false)
 const dateDebutInstallation = ref('')
+const dateFinInstallation = ref('') // Remplacé par une ref modifiable
 const chargementInstallation = ref(false)
 
-// Abonnement
+// --- ABONNEMENT ---
 const abonnementAModifier = ref(null)
 const modifCodebq = ref('')
 const modifPeriodes = ref(1)
@@ -40,13 +41,22 @@ const bouquetModifSelectionne = computed(() => bouquets.value.find(b => b.codebq
 const montantModifCalcule = computed(() => !bouquetModifSelectionne.value ? 0 : bouquetModifSelectionne.value.prix * modifPeriodes.value)
 
 const abonnementEnAttente = computed(() => abonnements.value.find(a => !a.date_debut))
-const dateFinInstallationCalculee = computed(() => {
-  if (!dateDebutInstallation.value || !abonnementEnAttente.value) return ''
+
+// --- CALCUL DE LA DATE DE FIN D'INSTALLATION ---
+function calculerDateFinInstallation() {
+  if (!dateDebutInstallation.value || !abonnementEnAttente.value) return
   const date = new Date(dateDebutInstallation.value)
-  date.setDate(date.getDate() + (abonnementEnAttente.value.nombre_periodes * 30))
-  return date.toISOString().split('T')[0]
+  // On passe à 29 jours
+  date.setDate(date.getDate() + (abonnementEnAttente.value.nombre_periodes * 29))
+  dateFinInstallation.value = date.toISOString().split('T')[0]
+}
+
+// Si on change la date de début, on recalcule la date de fin
+watch(dateDebutInstallation, () => {
+  calculerDateFinInstallation()
 })
 
+// --- CHARGEMENT DES DONNEES ---
 async function chargerFiche() {
   chargement.value = true
   try {
@@ -67,6 +77,7 @@ onMounted(async () => {
   try { bouquets.value = await listerBouquets() } catch (e) { console.error(e) }
 })
 
+// --- SAUVEGARDE INFOS CLIENT ---
 async function sauvegarderClient() {
   try {
     await modifierClient(client.value.numclient, {
@@ -77,16 +88,19 @@ async function sauvegarderClient() {
   } catch (e) { toast.erreur(e.message) }
 }
 
+// --- LOGIQUE D'INSTALLATION ---
 function ouvrirModaleInstallation() {
   dateDebutInstallation.value = new Date().toISOString().split('T')[0]
+  calculerDateFinInstallation() // On calcule la date de fin dès l'ouverture
   modaleInstallation.value = true
 }
 
 async function validerInstallation() {
-  if (!dateDebutInstallation.value) return
+  if (!dateDebutInstallation.value || !dateFinInstallation.value) return
   chargementInstallation.value = true
   try {
-    await apiConfirmerInstallation(numclient, dateDebutInstallation.value)
+    // On envoie la date de fin modifiée à l'API
+    await apiConfirmerInstallation(numclient, dateDebutInstallation.value, dateFinInstallation.value)
     modaleInstallation.value = false
     await chargerFiche()
     toast.succes('Installation confirmée. L\'abonnement a démarré.')
@@ -97,6 +111,7 @@ async function validerInstallation() {
   }
 }
 
+// --- LOGIQUE DE MODIFICATION D'ABONNEMENT ---
 function ouvrirModification(abonnement) {
   abonnementAModifier.value = abonnement
   modifCodebq.value = abonnement.codebq
@@ -167,7 +182,8 @@ async function validerModification() {
         <fieldset>
           <legend>Démarrage de l'abonnement</legend>
           <label>Date de début <input v-model="dateDebutInstallation" type="date" required /></label>
-          <label>Date de fin <input :value="dateFinInstallationCalculee" type="date" disabled style="background:var(--border-color);" /></label>
+          <!-- CHAMP MODIFIABLE ICI -->
+          <label>Date de fin <input v-model="dateFinInstallation" type="date" required /></label>
         </fieldset>
         <div class="modale-actions">
           <button class="bouton-annuler" @click="modaleInstallation = false">Annuler</button>

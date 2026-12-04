@@ -4,7 +4,7 @@ date_default_timezone_set('Indian/Antananarivo');
 // Paramètres de l'application (valeur de l'équipement : test, à remplacer)
 // Prix de l'équipement seul (80 000 total - 39 000 Access = 41 000)
 const PRIX_EQUIPEMENT_COMPLET = 41000; 
-const DUREE_PERIODE_JOURS = 30;
+const DUREE_PERIODE_JOURS = 29;
 const BOUQUET_MINIMUM = 'A';
 const JOURS_AVERTISSEMENT = [1, 2];
 const JOURS_RAPPEL = 1;

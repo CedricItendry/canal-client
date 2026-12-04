@@ -12,7 +12,11 @@ export function installationsEnAttente() {
   return get('/api/inscriptions/en_attente.php')
 }
 
-// Ajout de la date_debut
-export function confirmerInstallation(numclient, dateDebut) {
-  return post('/api/inscriptions/confirmer.php', { numclient, date_debut: dateDebut })
+// Ajout de dateFin dans les paramètres
+export function confirmerInstallation(numclient, dateDebut, dateFin) {
+  return post('/api/inscriptions/confirmer.php', { 
+    numclient, 
+    date_debut: dateDebut, 
+    date_fin: dateFin 
+  })
 }

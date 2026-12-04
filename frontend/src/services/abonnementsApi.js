@@ -1,6 +1,7 @@
 import { get, post } from './http'
 
 export function reabonner(donnees) {
+  // Les données contiennent déjà date_debut et date_fin envoyées par le composant
   return post('/api/abonnements/reabonner.php', donnees)
 }
 

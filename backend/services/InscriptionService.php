@@ -7,6 +7,8 @@ require_once __DIR__ . '/../models/Equipement.php';
 require_once __DIR__ . '/../models/Abonnement.php';
 require_once __DIR__ . '/../models/Bouquet.php';
 require_once __DIR__ . '/AbonnementService.php';
+require_once __DIR__ . '/../models/Parametre.php';
+
 class InscriptionService
 {
     private const TYPES_EQUIPEMENT = ['carte', 'decodeur', 'kit', 'parabole'];
@@ -62,12 +64,22 @@ class InscriptionService
             $numeros[$type] = $numero;
         }
 
-        $montantEquipement = PRIX_EQUIPEMENT_COMPLET;
+        // --- C'EST ICI QUE LA MAGIE OPÈRE POUR LES PROMOS ---
+        // On récupère le prix de l'équipement depuis la table 'parametre' (valeur dynamique)
+        // S'il n'y a pas de valeur, on met 41000 par défaut.
+        $montantEquipement = (float) Parametre::get('prix_equipement', 41000); 
+        
+        // On calcule le prix du bouquet (qui vient aussi de la base de données)
         $montantAbonnement = round((float) $bouquet['prix'] * $periodes, 2);
+        
+        // Le total dû
         $total = $montantEquipement + $montantAbonnement;
+        
+        // On vérifie que l'agent a saisi exactement ce total
         if (abs($montantRecu - $total) > 0.001) {
-            throw new InvalidArgumentException("Le montant reçu doit être égal au montant dû : $total.");
+            throw new InvalidArgumentException("Le montant reçu doit être exactement égal à : $total Ar.");
         }
+
         // Enregistrement (actions 5 à 8), en une seule transaction
         $pdo = connecter();
         $pdo->beginTransaction();
@@ -84,6 +96,7 @@ class InscriptionService
             $pdo->rollBack();
             throw $e;
         }
+
         // Données du reçu (action 9)
         return [
             'numclient' => $numclient,
@@ -98,7 +111,7 @@ class InscriptionService
             'total' => $total,
         ];
     }
-     public static function confirmerInstallation(int $numclient, string $dateDebut): void
+    public static function confirmerInstallation(int $numclient, string $dateDebut, ?string $dateFin = null): void
     {
         $inscription = Inscription::trouver($numclient);
         
@@ -112,7 +125,7 @@ class InscriptionService
         // 1. On marque l'installation comme faite (aujourd'hui)
         Inscription::confirmer($numclient, date('Y-m-d'));
 
-        // 2. On démarre les abonnements avec la date choisie par l'agent
-        AbonnementService::demarrerAbonnements($numclient, $dateDebut);
+        // 2. On démarre les abonnements avec la date choisie (et la date de fin si modifiée)
+        AbonnementService::demarrerAbonnements($numclient, $dateDebut, $dateFin);
     }
 }

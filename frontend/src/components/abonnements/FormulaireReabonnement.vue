@@ -14,6 +14,7 @@ const bouquets = ref([])
 const codebq = ref('A')
 const nombrePeriodes = ref(1)
 const dateDebut = ref('')
+const dateFin = ref('') // <-- Nouvelle variable réactive modifiable
 const montantRecu = ref('')
 const chargement = ref(false)
 
@@ -27,6 +28,7 @@ onMounted(async () => {
   try {
     bouquets.value = await listerBouquets()
     dateDebut.value = getDateDemain()
+    calculerDateFin()
     montantRecu.value = montantAttendu.value
   } catch (e) {
     toast.erreur("Erreur lors du chargement des bouquets.")
@@ -36,14 +38,26 @@ onMounted(async () => {
 const bouquetSelectionne = computed(() => bouquets.value.find(b => b.codebq === codebq.value))
 const montantAttendu = computed(() => !bouquetSelectionne.value ? 0 : bouquetSelectionne.value.prix * nombrePeriodes.value)
 
-const dateFinCalculee = computed(() => {
-  if (!dateDebut.value || !nombrePeriodes.value) return ''
+// Fonction pour recalculer la date de fin
+function calculerDateFin() {
+  if (!dateDebut.value || !nombrePeriodes.value) {
+    dateFin.value = ''
+    return
+  }
   const date = new Date(dateDebut.value)
-  date.setDate(date.getDate() + (nombrePeriodes.value * 30))
-  return date.toISOString().split('T')[0]
+  // On utilise 29 jours
+  date.setDate(date.getDate() + (nombrePeriodes.value * 29))
+  dateFin.value = date.toISOString().split('T')[0]
+}
+
+// Si on change la date de début ou le nombre de périodes, on recalcule
+watch([dateDebut, nombrePeriodes], () => {
+  calculerDateFin()
+  montantRecu.value = montantAttendu.value
 })
 
-watch([bouquetSelectionne, nombrePeriodes], () => {
+// Si on change le bouquet, on met juste à jour le montant
+watch(bouquetSelectionne, () => {
   montantRecu.value = montantAttendu.value
 })
 
@@ -60,7 +74,8 @@ async function enregistrer() {
       codebq: codebq.value,
       nombre_periodes: nombrePeriodes.value,
       montant_recu: Number(montantRecu.value),
-      date_debut: dateDebut.value
+      date_debut: dateDebut.value,
+      date_fin: dateFin.value // On envoie la date de fin (calculée ou modifiée)
     })
     
     toast.succes('Réabonnement enregistré avec succès !')
@@ -68,6 +83,7 @@ async function enregistrer() {
     
     nombrePeriodes.value = 1
     dateDebut.value = getDateDemain()
+    calculerDateFin()
     montantRecu.value = montantAttendu.value
   } catch (e) {
     toast.erreur(e.message)
@@ -88,7 +104,7 @@ async function enregistrer() {
           </select>
         </label>
         <label class="champ">
-          Nombre de périodes (30j)
+          Nombre de périodes (29j)
           <input v-model.number="nombrePeriodes" type="number" min="1" required />
         </label>
         <label class="champ">
@@ -99,10 +115,11 @@ async function enregistrer() {
           </div>
         </label>
         <label class="champ">
-          Date de fin (calculée)
-          <div class="input-icone lecture-seule">
+          Date de fin (modifiable)
+          <div class="input-icone">
             <Calendar :size="18" class="icone" />
-            <input :value="dateFinCalculee" type="date" disabled />
+            <!-- J'ai retiré 'disabled' et 'lecture-seule' -->
+            <input v-model="dateFin" type="date" required />
           </div>
         </label>
       </div>
@@ -126,6 +143,7 @@ async function enregistrer() {
 </template>
 
 <style scoped>
+/* (Garde tes styles existants, j'ai juste retiré la classe lecture-seule) */
 .carte-reabonnement { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
 .grille-reabonnement { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
 .champ { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
@@ -133,7 +151,6 @@ async function enregistrer() {
 .input-icone { position: relative; display: flex; align-items: center; }
 .input-icone .icone { position: absolute; left: 0.75rem; color: var(--text-muted); }
 .input-icone input { width: 100%; padding-left: 2.5rem; }
-.lecture-seule input { background: var(--border-color); color: var(--text-muted); cursor: not-allowed; }
 .paiement-section { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
 .montant-du { font-size: 1.1rem; margin: 0; color: var(--text-main); }
 .champ-montant { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); flex: 1; max-width: 250px; }
