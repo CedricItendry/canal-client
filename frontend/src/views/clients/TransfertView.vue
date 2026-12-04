@@ -139,7 +139,7 @@ async function enregistrer() {
       
       <!-- ÉTAPE 1 : RECHERCHE DE L'ANCIEN PROPRIÉTAIRE -->
       <div class="carte-client">
-        <h3 class="carte-titre">1. Ancien propriétaire</h3>
+        <h3 class="carte-titre">Ancien propriétaire</h3>
         
         <div v-if="!clientRechercheSelectionne" class="recherche-container">
           <div class="recherche">
@@ -169,7 +169,7 @@ async function enregistrer() {
 
       <!-- ÉTAPE 2 : SÉLECTION DES ÉQUIPEMENTS -->
       <div v-if="clientRechercheSelectionne" class="carte-client">
-        <h3 class="carte-titre">2. Équipements à céder</h3>
+        <h3 class="carte-titre"> Équipements à céder</h3>
         
         <div v-if="equipementsTrouves.length === 0" class="alerte alerte-erreur">
           Cet ancien client n'a aucun équipement enregistré.

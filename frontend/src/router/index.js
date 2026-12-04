@@ -42,6 +42,11 @@ const router = createRouter({
         { path: 'clients/:numclient(\\d+)', name: 'fiche-client', component: FicheClientView },
         { path: 'clients/transfert', name: 'transfert', component: TransfertView },
         { path: 'signalements', name: 'signalements', component: SignalementsView },
+        {
+         path: '/historique',
+         name: 'historique',
+         component: () => import('../views/historique/HistoriqueView.vue')
+        }
       ],
     },
   ],

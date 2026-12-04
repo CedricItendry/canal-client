@@ -1,5 +1,5 @@
 <script setup>
-import { Home, UserPlus, Users, Bell, Tv, Settings } from 'lucide-vue-next'
+import { Home, UserPlus, Users, Bell, Tv, Settings, FileText } from 'lucide-vue-next'
 </script>
 
 <template>
@@ -27,6 +27,10 @@ import { Home, UserPlus, Users, Bell, Tv, Settings } from 'lucide-vue-next'
     <RouterLink to="/parametres">
       <Settings :size="18" />
       <span>Paramètres</span>
+    </RouterLink>
+    <RouterLink to="/historique">
+    <FileText :size="18" />
+      <span>Historique</span>
     </RouterLink>
   </nav>
 </template>
