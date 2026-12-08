@@ -38,41 +38,41 @@ class AbonnementService
     }
 
     // --- MISE A JOUR POUR LE REABONNEMENT ---
-    public static function reabonner(
+      public static function reabonner(
         int $numclient, 
         string $codebq, 
         int $nombrePeriodes, 
         float $montantRecu, 
         string $dateDebut,
-        ?string $dateFin = null // <-- Nouveau paramètre
+        ?string $dateFin = null 
     ): void {
         $bouquet = Bouquet::trouver($codebq);
-        if (!$bouquet) {
-            throw new Exception('Bouquet inconnu.');
-        }
+        if (!$bouquet) throw new Exception('Bouquet inconnu.');
 
         $montantDu = $bouquet['prix'] * $nombrePeriodes;
         if (abs($montantRecu - $montantDu) > 0.01) {
             throw new Exception("Le paiement doit être intégral : $montantDu Ar.");
         }
 
-        // Si l'agent a modifié la date de fin manuellement, on l'utilise
         if ($dateFin) {
+            // L'agent a modifié la date manuellement, on la respecte
             $fin = $dateFin;
         } else {
-            // Sinon, on calcule avec 29 jours
-            $dateFinObj = new DateTime($dateDebut);
+            // CALCUL INTELLIGENT DU CUMUL
+            $dernier = Abonnement::dernierDuClient($numclient);
+            
+            // Si le dernier abonnement se termine dans le futur, on part de sa date de fin
+            if ($dernier && $dernier['date_fin'] && $dernier['date_fin'] >= date('Y-m-d')) {
+                $dateFinObj = new DateTime($dernier['date_fin']);
+            } else {
+                // Sinon (expiré), on part de la date de début choisie
+                $dateFinObj = new DateTime($dateDebut);
+            }
+            
             $dateFinObj->modify('+' . ($nombrePeriodes * DUREE_PERIODE_JOURS) . ' days');
             $fin = $dateFinObj->format('Y-m-d');
         }
 
-        Abonnement::creer(
-            $numclient,
-            $codebq,
-            $nombrePeriodes,
-            $montantRecu,
-            $dateDebut,
-            $fin
-        );
+        Abonnement::creer($numclient, $codebq, $nombrePeriodes, $montantRecu, $dateDebut, $fin);
     }
 }
