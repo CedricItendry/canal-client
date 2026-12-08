@@ -39,7 +39,17 @@ const modifEnCours = ref(false)
 
 const bouquetModifSelectionne = computed(() => bouquets.value.find(b => b.codebq === modifCodebq.value))
 const montantModifCalcule = computed(() => !bouquetModifSelectionne.value ? 0 : bouquetModifSelectionne.value.prix * modifPeriodes.value)
-
+const abonnementEnCours = computed(() => {
+  if (!abonnements.value || abonnements.value.length === 0) return null
+  const aujourdhui = new Date().toISOString().split('T')[0]
+  
+  // On cherche le dernier abonnement qui a une date de fin dans le futur
+  const enCours = abonnements.value.filter(a => a.date_fin && a.date_fin >= aujourdhui)
+  if (enCours.length === 0) return null
+  
+  // On prend le plus récent (le plus grand numab)
+  return enCours.sort((a, b) => b.numab - a.numab)[0]
+})
 const abonnementEnAttente = computed(() => abonnements.value.find(a => !a.date_debut))
 
 // --- CALCUL DE LA DATE DE FIN D'INSTALLATION ---
@@ -167,8 +177,11 @@ async function validerModification() {
     </div>
     <div style="margin-top: 2rem;">
       <h2>Réabonner ce client</h2>
-      <FormulaireReabonnement :numclient="numclient" @enregistre="chargerFiche" />
-    </div>
+<FormulaireReabonnement 
+  :numclient="numclient" 
+  :dernier-abonnement="abonnementEnCours" 
+  @enregistre="chargerFiche" 
+/>    </div>
   </div>
 
   <!-- MODALE INSTALLATION -->

@@ -6,7 +6,12 @@ import { formaterMontant } from '../../utils/formats'
 import { useToastStore } from '../../stores/toast'
 import { Save, Calendar, CreditCard } from 'lucide-vue-next'
 
-const props = defineProps({ numclient: { type: Number, required: true } })
+// 1. On déclare les props (dont le fameux dernierAbonnement)
+const props = defineProps({ 
+  numclient: { type: Number, required: true },
+  dernierAbonnement: { type: Object, default: null } 
+})
+
 const emit = defineEmits(['enregistre'])
 const toast = useToastStore()
 
@@ -14,7 +19,7 @@ const bouquets = ref([])
 const codebq = ref('A')
 const nombrePeriodes = ref(1)
 const dateDebut = ref('')
-const dateFin = ref('') // <-- Nouvelle variable réactive modifiable
+const dateFin = ref('')
 const montantRecu = ref('')
 const chargement = ref(false)
 
@@ -38,25 +43,29 @@ onMounted(async () => {
 const bouquetSelectionne = computed(() => bouquets.value.find(b => b.codebq === codebq.value))
 const montantAttendu = computed(() => !bouquetSelectionne.value ? 0 : bouquetSelectionne.value.prix * nombrePeriodes.value)
 
-// Fonction pour recalculer la date de fin
+// 2. La fonction qui utilise props.dernierAbonnement pour le calcul
 function calculerDateFin() {
   if (!dateDebut.value || !nombrePeriodes.value) {
     dateFin.value = ''
     return
   }
-  const date = new Date(dateDebut.value)
-  // On utilise 29 jours
-  date.setDate(date.getDate() + (nombrePeriodes.value * 29))
-  dateFin.value = date.toISOString().split('T')[0]
+  
+  let dateBase = new Date(dateDebut.value)
+  
+  // Si un abonnement est en cours, on cumule à partir de sa date de fin
+  if (props.dernierAbonnement && props.dernierAbonnement.date_fin) {
+    dateBase = new Date(props.dernierAbonnement.date_fin)
+  }
+  
+  dateBase.setDate(dateBase.getDate() + (nombrePeriodes.value * 29))
+  dateFin.value = dateBase.toISOString().split('T')[0]
 }
 
-// Si on change la date de début ou le nombre de périodes, on recalcule
 watch([dateDebut, nombrePeriodes], () => {
   calculerDateFin()
   montantRecu.value = montantAttendu.value
 })
 
-// Si on change le bouquet, on met juste à jour le montant
 watch(bouquetSelectionne, () => {
   montantRecu.value = montantAttendu.value
 })
@@ -70,12 +79,12 @@ async function enregistrer() {
   chargement.value = true
   try {
     await reabonner({
-      numclient: props.numclient,
+      numclient: props.numclient, // 3. On utilise props.numclient ici aussi
       codebq: codebq.value,
       nombre_periodes: nombrePeriodes.value,
       montant_recu: Number(montantRecu.value),
       date_debut: dateDebut.value,
-      date_fin: dateFin.value // On envoie la date de fin (calculée ou modifiée)
+      date_fin: dateFin.value
     })
     
     toast.succes('Réabonnement enregistré avec succès !')
@@ -118,7 +127,6 @@ async function enregistrer() {
           Date de fin (modifiable)
           <div class="input-icone">
             <Calendar :size="18" class="icone" />
-            <!-- J'ai retiré 'disabled' et 'lecture-seule' -->
             <input v-model="dateFin" type="date" required />
           </div>
         </label>
@@ -143,7 +151,6 @@ async function enregistrer() {
 </template>
 
 <style scoped>
-/* (Garde tes styles existants, j'ai juste retiré la classe lecture-seule) */
 .carte-reabonnement { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
 .grille-reabonnement { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
 .champ { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
