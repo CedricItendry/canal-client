@@ -35,7 +35,7 @@ const erreursEquip = computed(() => {
   else if (/[^0-9]/.test(kit)) e.kit = 'Ne doit contenir que des chiffres.'
   else if (kit.length !== 7) e.kit = 'Doit comporter exactement 7 chiffres.'
 
-  // PARABOLE (Optionnelle)
+  // PARABOLE 
   if (parabole) {
     if (/[^0-9]/.test(parabole)) e.parabole = 'Ne doit contenir que des chiffres.'
     else if (parabole.length < 7 || parabole.length > 8) e.parabole = 'Doit comporter 7 ou 8 chiffres.'

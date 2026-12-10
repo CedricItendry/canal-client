@@ -95,7 +95,6 @@ function calculerFin() {
   
   let dateBase = new Date(dateDebut.value)
   
-  // SI le client a un abonnement en cours, la date de fin part de l'ancienne date de fin
   if (abonnementEnCours.value && abonnementEnCours.value.date_fin) {
     dateBase = new Date(abonnementEnCours.value.date_fin)
   }
@@ -104,7 +103,7 @@ function calculerFin() {
   dateFin.value = dateBase.toISOString().split('T')[0]
 }
 
-watch([dateDebut, periodes, codebq], () => { // <-- Ajoute codebq ici
+watch([dateDebut, periodes, codebq], () => { 
   calculerFin()
   montantRecu.value = montantDu.value
 })
