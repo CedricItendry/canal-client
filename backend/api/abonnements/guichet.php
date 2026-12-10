@@ -7,7 +7,6 @@ require_once __DIR__ . '/../../models/Abonnement.php';
 require_once __DIR__ . '/../../models/Bouquet.php';
 
 Auth::exigerConnexion();
-
 $donnees = json_decode(file_get_contents('php://input'), true);
 $clientData = $donnees['client'] ?? null;
 $codebq = $donnees['codebq'] ?? '';

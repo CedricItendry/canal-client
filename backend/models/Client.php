@@ -7,16 +7,6 @@ class Client
     {
         return (int) connecter()->query('SELECT COUNT(*) FROM client')->fetchColumn();
     }
-
-    public static function trouver(int $numclient): ?array
-    {
-        $stmt = connecter()->prepare(
-            'SELECT numclient, nom, prenom, adresse, telephone FROM client WHERE numclient = ?'
-        );
-        $stmt->execute([$numclient]);
-
-        return $stmt->fetch() ?: null;
-    }
        public static function creer(array $donnees): int
     {
         // Si l'adresse n'est pas fournie, on met "Non renseignée"
@@ -67,6 +57,15 @@ class Client
         $stmt->execute([
             $d['nom'], $d['prenom'], $d['adresse'], $d['telephone'], $d['numero_abonne'] ?? null, $numclient
         ]);
+    }
+        public static function trouver(int $numclient): ?array
+    {
+        $stmt = connecter()->prepare(
+            'SELECT numclient, nom, prenom, adresse, telephone FROM client WHERE numclient = ?'
+        );
+        $stmt->execute([$numclient]);
+
+        return $stmt->fetch() ?: null;
     }
 
 }

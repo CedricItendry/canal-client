@@ -39,6 +39,8 @@ try {
         JOIN client c ON a.numclient = c.numclient
         JOIN bouquet b ON a.codebq = b.codebq
         WHERE a.date_debut BETWEEN ? AND ? AND a.date_fin IS NOT NULL
+          AND (a.numab <> (SELECT MIN(a0.numab) FROM abonnement a0 WHERE a0.numclient = a.numclient)
+               OR NOT EXISTS (SELECT 1 FROM inscription i2 WHERE i2.numclient = a.numclient))
 
         ORDER BY date_action DESC
     ";

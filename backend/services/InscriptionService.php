@@ -69,23 +69,19 @@ class InscriptionService
             }
             $numeros[$type] = $numero;
         }
-        // --- C'EST ICI QUE LA MAGIE OPÈRE POUR LES PROMOS ---
         // On récupère le prix de l'équipement depuis la table 'parametre' (valeur dynamique)
         // S'il n'y a pas de valeur, on met 41000 par défaut.
         $montantEquipement = (float) Parametre::get('prix_equipement', 41000); 
         
-        // On calcule le prix du bouquet (qui vient aussi de la base de données)
-        $montantAbonnement = round((float) $bouquet['prix'] * $periodes, 2);
-        
-        // Le total dû
-        $total = $montantEquipement + $montantAbonnement;
-        
+        // On calcule le prix du bouquet (
+        $montantAbonnement = round((float) $bouquet['prix'] * $periodes, 2);        
+        // Le total
+        $total = $montantEquipement + $montantAbonnement;  
         // On vérifie que l'agent a saisi exactement ce total
         if (abs($montantRecu - $total) > 0.001) {
             throw new InvalidArgumentException("Le montant reçu doit être exactement égal à : $total Ar.");
         }
-
-        // Enregistrement (actions 5 à 8), en une seule transaction
+        // Enregistrement 
         $pdo = connecter();
         $pdo->beginTransaction();
         try {
