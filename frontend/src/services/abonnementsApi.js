@@ -12,3 +12,6 @@ export function signalements() {
 export function modifierAbonnement(donnees) {
   return post('/api/abonnements/modifier.php', donnees)
 }
+export function reabonnementGuichet(donnees) {
+  return post('/api/abonnements/guichet.php', donnees)
+}

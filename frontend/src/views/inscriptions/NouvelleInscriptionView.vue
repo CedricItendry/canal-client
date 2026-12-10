@@ -7,7 +7,7 @@ import { useToastStore } from '../../stores/toast'
 import { UserPlus, Save, CreditCard, Tv, Package, Satellite } from 'lucide-vue-next'
 
 const toast = useToastStore()
-const client = ref({ nom: '', prenom: '', adresse: '', telephone: '' })
+const client = ref({ nom: '', prenom: '', adresse: '', telephone: '', numero_abonne: '' })
 const equipements = ref({ carte: '', decodeur: '', kit: '', parabole: '' })
 const codebq = ref('A')
 const nombrePeriodes = ref(1)
@@ -35,9 +35,11 @@ const erreursEquip = computed(() => {
   else if (/[^0-9]/.test(kit)) e.kit = 'Ne doit contenir que des chiffres.'
   else if (kit.length !== 7) e.kit = 'Doit comporter exactement 7 chiffres.'
 
-  if (!parabole) e.parabole = 'Ce champ ne doit pas être vide.'
-  else if (/[^0-9]/.test(parabole)) e.parabole = 'Ne doit contenir que des chiffres.'
-  else if (parabole.length < 7 || parabole.length > 8) e.parabole = 'Doit comporter 7 ou 8 chiffres.'
+  // PARABOLE (Optionnelle)
+  if (parabole) {
+    if (/[^0-9]/.test(parabole)) e.parabole = 'Ne doit contenir que des chiffres.'
+    else if (parabole.length < 7 || parabole.length > 8) e.parabole = 'Doit comporter 7 ou 8 chiffres.'
+  }
 
   return e
 })
@@ -172,7 +174,8 @@ async function enregistrer() {
                 v-model="equipements.parabole" 
                 @blur="toucheEquip.parabole = true"
                 :class="{ 'champ-invalide': estInvalideEquip('parabole'), 'champ-valide': estValideEquip('parabole') }"
-                inputmode="numeric" placeholder="Ex: 00101259" 
+                inputmode="numeric" 
+                placeholder="Ex: 00101259 (Optionnel)" 
               />
             </div>
             <span v-if="estInvalideEquip('parabole')" class="message-erreur">{{ erreursEquip.parabole }}</span>

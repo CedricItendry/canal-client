@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { User, UserCheck, MapPin, Phone } from 'lucide-vue-next'
+import { User, UserCheck, MapPin, Phone, Hash } from 'lucide-vue-next'
 
 const props = defineProps({
   modelValue: { type: Object, required: true }
@@ -11,27 +11,18 @@ function updateChamp(champ, valeur) {
   emit('update:modelValue', { ...props.modelValue, [champ]: valeur })
 }
 
-// --- LA NOUVELLE FONCTION ICI ---
 function formaterTelephone(event) {
-  // On garde uniquement les chiffres
   let chiffres = event.target.value.replace(/\D/g, '')
-  
-  // On limite à 10 chiffres max
   if (chiffres.length > 10) chiffres = chiffres.slice(0, 10)
-  
-  // On formate avec des espaces
   let formate = chiffres
   if (chiffres.length > 6) {
     formate = `${chiffres.slice(0, 3)} ${chiffres.slice(3, 5)} ${chiffres.slice(5, 8)} ${chiffres.slice(8, 10)}`
   } else if (chiffres.length > 2) {
     formate = `${chiffres.slice(0, 3)} ${chiffres.slice(3)}`
   }
-
-  // On force l'affichage dans le champ et on met à jour la donnée
   event.target.value = formate
   updateChamp('telephone', formate)
 }
-// --------------------------------
 
 const touche = ref({ nom: false, prenom: false, telephone: false })
 
@@ -125,7 +116,7 @@ defineExpose({
         </div>
       </div>
 
-      <!-- TELEPHONE (Modifié pour utiliser formaterTelephone) -->
+      <!-- TELEPHONE -->
       <div class="champ-groupe">
         <label>Téléphone</label>
         <div class="input-avec-icone">
@@ -142,12 +133,25 @@ defineExpose({
         </div>
         <span v-if="estInvalide('telephone')" class="message-erreur">{{ erreurs.telephone }}</span>
       </div>
+
+      <!-- NOUVEAU CHAMP : NUMERO ABONNE (Optionnel) -->
+      <div class="champ-groupe">
+        <label>N° Abonné (Optionnel)</label>
+        <div class="input-avec-icone">
+          <Hash class="icone" :size="18" />
+          <input
+            :value="modelValue.numero_abonne"
+            @input="updateChamp('numero_abonne', $event.target.value)"
+            placeholder="Ex: 12345678"
+          />
+        </div>
+      </div>
+      
     </div>
   </div>
 </template>
 
 <style scoped>
-/* (Garde exactement les mêmes styles que tu avais pour la carte client) */
 .carte-client {
   background: var(--bg-card);
   border: 1px solid var(--border-color);

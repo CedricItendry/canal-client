@@ -16,3 +16,6 @@ export function modifierClient(numclient, donnees) {
 export function transfererEquipement(donnees) {
   return post('/api/clients/transferer.php', donnees)
 }
+export function ajouterEquipement(donnees) {
+  return post('/api/clients/ajouter_equipement.php', donnees)
+}

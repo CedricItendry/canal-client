@@ -8,7 +8,6 @@ import { confirmerInstallation as apiConfirmerInstallation } from '../../service
 import FormulaireClient from '../../components/clients/FormulaireClient.vue'
 import ListeEquipements from '../../components/clients/ListeEquipements.vue'
 import HistoriqueAbonnements from '../../components/clients/HistoriqueAbonnements.vue'
-import FormulaireReabonnement from '../../components/abonnements/FormulaireReabonnement.vue'
 import { formaterDate } from '../../utils/dates'
 import { formaterMontant } from '../../utils/formats'
 import { useToastStore } from '../../stores/toast'
@@ -28,7 +27,7 @@ const chargement = ref(true)
 // --- INSTALLATION ---
 const modaleInstallation = ref(false)
 const dateDebutInstallation = ref('')
-const dateFinInstallation = ref('') // Remplacé par une ref modifiable
+const dateFinInstallation = ref('')
 const chargementInstallation = ref(false)
 
 // --- ABONNEMENT ---
@@ -39,29 +38,18 @@ const modifEnCours = ref(false)
 
 const bouquetModifSelectionne = computed(() => bouquets.value.find(b => b.codebq === modifCodebq.value))
 const montantModifCalcule = computed(() => !bouquetModifSelectionne.value ? 0 : bouquetModifSelectionne.value.prix * modifPeriodes.value)
-const abonnementEnCours = computed(() => {
-  if (!abonnements.value || abonnements.value.length === 0) return null
-  const aujourdhui = new Date().toISOString().split('T')[0]
-  
-  // On cherche le dernier abonnement qui a une date de fin dans le futur
-  const enCours = abonnements.value.filter(a => a.date_fin && a.date_fin >= aujourdhui)
-  if (enCours.length === 0) return null
-  
-  // On prend le plus récent (le plus grand numab)
-  return enCours.sort((a, b) => b.numab - a.numab)[0]
-})
+
 const abonnementEnAttente = computed(() => abonnements.value.find(a => !a.date_debut))
 
 // --- CALCUL DE LA DATE DE FIN D'INSTALLATION ---
 function calculerDateFinInstallation() {
   if (!dateDebutInstallation.value || !abonnementEnAttente.value) return
   const date = new Date(dateDebutInstallation.value)
-  // On passe à 29 jours
+  // Calcul sur 29 jours
   date.setDate(date.getDate() + (abonnementEnAttente.value.nombre_periodes * 29))
   dateFinInstallation.value = date.toISOString().split('T')[0]
 }
 
-// Si on change la date de début, on recalcule la date de fin
 watch(dateDebutInstallation, () => {
   calculerDateFinInstallation()
 })
@@ -92,7 +80,8 @@ async function sauvegarderClient() {
   try {
     await modifierClient(client.value.numclient, {
       nom: client.value.nom, prenom: client.value.prenom,
-      adresse: client.value.adresse, telephone: client.value.telephone
+      adresse: client.value.adresse, telephone: client.value.telephone,
+      numero_abonne: client.value.numero_abonne // Ajouté pour être à jour
     })
     toast.succes('Informations mises à jour avec succès !')
   } catch (e) { toast.erreur(e.message) }
@@ -101,7 +90,7 @@ async function sauvegarderClient() {
 // --- LOGIQUE D'INSTALLATION ---
 function ouvrirModaleInstallation() {
   dateDebutInstallation.value = new Date().toISOString().split('T')[0]
-  calculerDateFinInstallation() // On calcule la date de fin dès l'ouverture
+  calculerDateFinInstallation()
   modaleInstallation.value = true
 }
 
@@ -109,7 +98,6 @@ async function validerInstallation() {
   if (!dateDebutInstallation.value || !dateFinInstallation.value) return
   chargementInstallation.value = true
   try {
-    // On envoie la date de fin modifiée à l'API
     await apiConfirmerInstallation(numclient, dateDebutInstallation.value, dateFinInstallation.value)
     modaleInstallation.value = false
     await chargerFiche()
@@ -152,10 +140,12 @@ async function validerModification() {
   
   <div v-else-if="client" class="fiche-client">
     <h1>Fiche Client #{{ client.numclient }}</h1>
+    
     <div class="grille-fiche">
       <div>
         <FormulaireClient v-model="client" />
         <button class="bouton-maj" @click="sauvegarderClient"><Save :size="16" /> Mettre à jour les infos</button>
+        
         <div v-if="inscription" class="bloc-info">
           <h3>Installation</h3>
           <p>Date d'inscription : {{ formaterDate(inscription.date_inscription) }}</p>
@@ -168,20 +158,22 @@ async function validerModification() {
           </div>
         </div>
       </div>
-      <div><ListeEquipements :equipements="equipements" /></div>
+<div>
+  <ListeEquipements 
+    :equipements="equipements" 
+    :numclient="numclient" 
+    @ajoute="chargerFiche" 
+  />
+</div>
     </div>
 
     <div style="margin-top: 2rem;">
       <h2>Historique des abonnements</h2>
       <HistoriqueAbonnements :abonnements="abonnements" @modifier="ouvrirModification" />
     </div>
-    <div style="margin-top: 2rem;">
-      <h2>Réabonner ce client</h2>
-<FormulaireReabonnement 
-  :numclient="numclient" 
-  :dernier-abonnement="abonnementEnCours" 
-  @enregistre="chargerFiche" 
-/>    </div>
+    
+    <!-- LE BLOC DU FORMULAIRE DE REABONNEMENT A ETE SUPPRIME ICI -->
+    
   </div>
 
   <!-- MODALE INSTALLATION -->
@@ -195,7 +187,6 @@ async function validerModification() {
         <fieldset>
           <legend>Démarrage de l'abonnement</legend>
           <label>Date de début <input v-model="dateDebutInstallation" type="date" required /></label>
-          <!-- CHAMP MODIFIABLE ICI -->
           <label>Date de fin <input v-model="dateFinInstallation" type="date" required /></label>
         </fieldset>
         <div class="modale-actions">

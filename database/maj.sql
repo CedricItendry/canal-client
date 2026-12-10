@@ -1,0 +1,1 @@
+ALTER TABLE client ADD COLUMN numero_abonne VARCHAR(50) UNIQUE AFTER telephone;

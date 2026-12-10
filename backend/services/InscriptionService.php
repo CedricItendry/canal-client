@@ -47,6 +47,12 @@ class InscriptionService
         $numeros = [];
         foreach (self::TYPES_EQUIPEMENT as $type) {
             $numero = trim((string) ($equipements[$type] ?? ''));
+
+            // Si c'est la parabole et qu'elle est vide, on l'ignore et on passe à la suite
+            if ($type === 'parabole' && $numero === '') {
+                continue; 
+            }
+
             if ($numero === '') {
                 throw new InvalidArgumentException("Le numéro du $type est obligatoire.");
             }
@@ -63,7 +69,6 @@ class InscriptionService
             }
             $numeros[$type] = $numero;
         }
-
         // --- C'EST ICI QUE LA MAGIE OPÈRE POUR LES PROMOS ---
         // On récupère le prix de l'équipement depuis la table 'parametre' (valeur dynamique)
         // S'il n'y a pas de valeur, on met 41000 par défaut.

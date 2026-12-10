@@ -1,5 +1,5 @@
 <script setup>
-import { Home, UserPlus, Users, Bell, Tv, Settings, FileText } from 'lucide-vue-next'
+import { Home, UserPlus, Users, Bell, Tv, Settings, FileText, Store } from 'lucide-vue-next'
 </script>
 
 <template>
@@ -15,6 +15,10 @@ import { Home, UserPlus, Users, Bell, Tv, Settings, FileText } from 'lucide-vue-
     <RouterLink to="/clients">
       <Users :size="18" />
       <span>Clients</span>
+    </RouterLink>
+    <RouterLink to="/abonnements/guichet">
+      <Store :size="18" /> <!-- Importe Store depuis lucide -->
+      <span>Réabonnements</span>
     </RouterLink>
     <RouterLink to="/signalements">
       <Bell :size="18" />

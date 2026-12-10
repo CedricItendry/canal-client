@@ -46,6 +46,11 @@ const router = createRouter({
          path: '/historique',
          name: 'historique',
          component: () => import('../views/historique/HistoriqueView.vue')
+        },
+        {
+         path: '/abonnements/guichet',
+         name: 'guichet',
+         component: () => import('../views/abonnements/GuichetView.vue')
         }
       ],
     },
